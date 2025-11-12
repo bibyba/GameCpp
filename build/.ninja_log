@@ -1,0 +1,11 @@
+# ninja log v7
+7	603	7844686827104871	game/CMakeFiles/game.dir/main.cpp.obj	8af48c9c13369c28
+594	791	7844680171331669	game/game.exe	8a77b4671b74a195
+25	571	7844687628346892	build.ninja	d72f5dfe6e67b92d
+25	571	7844687628346892	C:/CppCourse/game/build/cmake_install.cmake	d72f5dfe6e67b92d
+25	571	7844687628346892	C:/CppCourse/game/build/game/cmake_install.cmake	d72f5dfe6e67b92d
+36	231	7844687629132510	game/game.exe	a8f462a44d8808c1
+5	597	7844688055245122	game/CMakeFiles/game.dir/main.cpp.obj	8af48c9c13369c28
+599	804	7844688061178153	game/game.exe	a8f462a44d8808c1
+27	619	7844688872155773	game/CMakeFiles/game.dir/main.cpp.obj	8af48c9c13369c28
+621	821	7844688878098493	game/game.exe	a8f462a44d8808c1

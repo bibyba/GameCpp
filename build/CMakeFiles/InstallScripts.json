@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/CppCourse/game/build/cmake_install.cmake",
+		"C:/CppCourse/game/build/game/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
