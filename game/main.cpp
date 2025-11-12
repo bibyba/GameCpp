@@ -1,6 +1,6 @@
 /*
 TODO
-1) Сделай нормальную стартовую платформу
+1) Сделай нормальную стартовую платформу ( пока хотя бы в виде фигуры)
 2) Продумать логику появления платформ
 3) Добавить ограничения в прыжке по бокам
 4) Посмотреть как тут все работает по delta time , переделать
@@ -10,157 +10,222 @@ TODO
 
 #include <SFML/Graphics.hpp>
 #include <iostream>
-#include <time.h>
-
-using namespace sf;
+#include <ctime>
 
 struct point
 {
     int x, y;
 };
 
+sf::Text createGameOverText(const sf::Font &font, unsigned windowWidth, unsigned windowHeight)
+{
+    sf::Text text;
+    text.setFont(font);
+    text.setString("GAME OVER");
+    text.setCharacterSize(60);
+    text.setFillColor(sf::Color::Red);
+    text.setStyle(sf::Text::Bold);
+
+    sf::FloatRect textBounds = text.getLocalBounds();
+    text.setOrigin(textBounds.left + textBounds.width / 2.f,
+                   textBounds.top + textBounds.height / 2.f);
+    text.setPosition(windowWidth / 2.f, windowHeight / 2.f);
+
+    return text;
+}
+
+void createPlatforms(point plat[], int count, unsigned windowWidth, unsigned windowHeight)
+{
+    for (int i = 0; i < count; i++)
+    {
+        plat[i].x = std::rand() % windowWidth;
+        plat[i].y = std::rand() % windowHeight;
+    }
+}
+
+sf::Sprite createBottomPlatform(const sf::Texture &ground, unsigned windowWidth, unsigned windowHeight, float &bottomHeight)
+{
+    sf::Sprite sBottomPlat(ground);
+
+    float scaleX = static_cast<float>(windowWidth) / ground.getSize().x;
+    float scaleY = 1.0f;
+    sBottomPlat.setScale(scaleX, scaleY);
+
+    sBottomPlat.setPosition(0, windowHeight - ground.getSize().y);
+
+    bottomHeight = sBottomPlat.getGlobalBounds().height;
+
+    return sBottomPlat;
+}
+
 int main()
 {
     constexpr unsigned WINDOW_WIDTH = 600;  // ширина экрана
     constexpr unsigned WINDOW_HEIGHT = 800; // высота экрана
-    bool startPoint = true;
-    srand(time(0));
+    std::srand(static_cast<unsigned>(std::time(0)));
 
-    Font font;
+    sf::Font font;
     if (!font.loadFromFile("C:/CppCourse/game/game/fonts/RobotoMono-VariableFont_wght.ttf"))
     {
-        std::cerr << "cant load font!!!" << std::endl;
+        std::cerr << "cant load font!" << std::endl;
         return -1;
     }
 
-    Text gameOverText;
-    gameOverText.setFont(font);
-    gameOverText.setString("GAME OVER");
-    gameOverText.setCharacterSize(60);
-    gameOverText.setFillColor(Color::Red);
-    gameOverText.setStyle(Text::Bold);
-    gameOverText.setPosition(WINDOW_WIDTH / 2 - 150, WINDOW_HEIGHT / 2 - 30);
+    sf::Text gameOverText = createGameOverText(font, WINDOW_WIDTH, WINDOW_HEIGHT);
 
-    RenderWindow window(VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT), "Doodle Game!");
+    sf::RenderWindow window(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT), "Jumper Game!");
     window.setFramerateLimit(60);
 
-    Texture t1, t2, t3;
-    t1.loadFromFile("C:/CppCourse/game/game/images/background.png");
-    t2.loadFromFile("C:/CppCourse/game/game/images/platform.png");
-    t3.loadFromFile("C:/CppCourse/game/game/images/doodle.png");
+    sf::Texture background, ground, platform, hero;
+    background.loadFromFile("C:/CppCourse/game/game/images/background.png");
+    ground.loadFromFile("C:/CppCourse/game/game/images/ground.png");
+    platform.loadFromFile("C:/CppCourse/game/game/images/platform.png");
+    hero.loadFromFile("C:/CppCourse/game/game/images/doodle.png");
 
-    Sprite sBackground(t1), sPlat(t2), sPers(t3);
+    sf::Sprite sBackground(background), sPlat(platform), sPers(hero);
 
     sBackground.setScale(
-        float(WINDOW_WIDTH) / t1.getSize().x,
-        float(WINDOW_HEIGHT) / t1.getSize().y);
+        static_cast<float>(WINDOW_WIDTH) / background.getSize().x,
+        static_cast<float>(WINDOW_HEIGHT) / background.getSize().y);
 
-    // Платформы
     point plat[20];
-    for (int i = 0; i < 10; i++)
-    {
-        plat[i].x = rand() % WINDOW_WIDTH;
-        plat[i].y = rand() % WINDOW_HEIGHT;
-    }
+    createPlatforms(plat, 10, WINDOW_WIDTH, WINDOW_HEIGHT);
 
-    // Персонаж
-    int x = WINDOW_WIDTH / 2, y = WINDOW_HEIGHT / 2, h = 200;
+    float bottomHeight = 0;
+    float bottomOffset = 0;
+    sf::Sprite sBottomPlat = createBottomPlatform(ground, WINDOW_WIDTH, WINDOW_HEIGHT, bottomHeight);
+
+    int herroX = WINDOW_WIDTH / 2;
+    int cameraFollowHeight = 200;
+    float persHeight = sPers.getGlobalBounds().height;
+    int herroY = sBottomPlat.getPosition().y - persHeight;
     float dx = 0, dy = 0;
-
-    // Отдельная нижняя платформа
-    Sprite sBottomPlat(t2);
-    float scaleX = float(WINDOW_WIDTH) / t2.getSize().x; // растягиваем по ширине
-    float scaleY = 1.0f;                                 // оставляем высоту исходной платформы
-    sBottomPlat.setScale(scaleX, scaleY);
-    sBottomPlat.setPosition(0, WINDOW_HEIGHT - t2.getSize().y); // ставим внизу
 
     while (window.isOpen())
     {
-        Event e;
+        sf::Event e;
         while (window.pollEvent(e))
         {
-            if (e.type == Event::Closed)
+            if (e.type == sf::Event::Closed)
                 window.close();
         }
 
-        // Горизонтальное движение
-        if (Keyboard::isKeyPressed(Keyboard::Right))
-            x += 3;
-        if (Keyboard::isKeyPressed(Keyboard::Left))
-            x -= 3;
+        // Движение персонажа
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
+            herroX += 3;
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
+            herroX -= 3;
 
-        // Проверка столкновения с платформами
         bool onPlatform = false;
 
-        // Проверка обычных платформ
+        // Проверка столкновения с обычными платформами
         for (int i = 0; i < 10; i++)
         {
-            if ((x + 50 > plat[i].x) && (x + 20 < plat[i].x + 68) &&
-                (y + 70 > plat[i].y) && (y + 70 < plat[i].y + 14) && (dy > 0))
+            if ((herroX + 50 > plat[i].x) && (herroX + 20 < plat[i].x + 68) &&
+                (herroY + 70 > plat[i].y) && (herroY + 70 < plat[i].y + 14) && (dy > 0))
             {
                 dy = 0;
-                y = plat[i].y - 70; // фиксируем персонажа на платформе
+                herroY = plat[i].y - 70;
                 onPlatform = true;
             }
         }
 
-        // Проверка нижней платформы
-        if ((x + 50 > 0) && (x < WINDOW_WIDTH) &&
-            (y + 70 > WINDOW_HEIGHT - t2.getSize().y) &&
-            (y + 70 < WINDOW_HEIGHT) && (dy > 0) && startPoint)
+        // Проверка столкновения со стартовой платформой
+        float bottomPlatTop = WINDOW_HEIGHT - bottomHeight + bottomOffset;
+        float persHeight = sPers.getGlobalBounds().height;
+
+        std::cout << "herroY: " << herroY
+                  << " | bottomPlatTop: "
+                  << bottomPlatTop
+                  << " | bottomOffset: "
+                  << bottomOffset
+                  << " | herroHeight: "
+                  << persHeight
+                  << std::endl;
+
+        if (herroY + persHeight > bottomPlatTop)
         {
             dy = 0;
-            y = WINDOW_HEIGHT - t2.getSize().y - 70; // фиксируем персонажа на нижней платформе
+            herroY = bottomPlatTop - persHeight;
             onPlatform = true;
         }
 
-        if (Keyboard::isKeyPressed(Keyboard::Space) && onPlatform)
+        // Прыжок
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::W) && onPlatform)
         {
             dy = -10;
         }
 
         // Гравитация
-        dy += 0.2;
-        y += dy;
+        dy += 0.2f;
+        herroY += dy;
 
-        // Прокрутка платформ
-        if (y < h)
+        // Подъём камеры, если персонаж выше пороговой высоты
+        if (herroY < cameraFollowHeight)
         {
-            startPoint = false;
+            float diff = cameraFollowHeight - herroY;
+            herroY = cameraFollowHeight; // фиксируем персонажа
+            bottomOffset += -dy;         // сдвиг нижней платформы
+
+            if (bottomOffset > bottomHeight)
+                bottomOffset = bottomHeight; // не поднимаем выше платформы
+
+            // Сдвигаем обычные платформы
             for (int i = 0; i < 10; i++)
             {
-                y = h;
-                plat[i].y = plat[i].y - dy;
+                plat[i].y -= dy;
                 if (plat[i].y > WINDOW_HEIGHT)
                 {
                     plat[i].y = 0;
-                    plat[i].x = rand() % WINDOW_WIDTH;
+                    plat[i].x = std::rand() % WINDOW_WIDTH;
                 }
             }
         }
 
-        if (y > WINDOW_HEIGHT) // персонаж упал
+        // Проверка падения персонажа
+        if (herroY + persHeight >= WINDOW_HEIGHT)
         {
-            window.draw(gameOverText); // рисуем надпись
+
+            std::cout << "herroYlast: "
+                      << herroY
+                      << " | herroHeightlast: "
+                      << persHeight
+                      << " | bottomPlatTop: "
+                      << bottomPlatTop
+                      << " | WINDOW_HEIGHT: "
+                      << WINDOW_HEIGHT
+                      << " | bottomOffset: "
+                      << bottomOffset
+                      << std::endl;
+
+            window.clear();
+            window.draw(gameOverText);
             window.display();
-            // Можно остановить игру или ждать закрытия окна
             sf::sleep(sf::seconds(2));
-            break; // выход из игрового цикла
+            break;
         }
 
-        sPers.setPosition(x, y);
+        // Установка позиции персонажа
+        sPers.setPosition(static_cast<float>(herroX), static_cast<float>(herroY));
+
+        // Рендеринг
         window.clear();
         window.draw(sBackground);
 
-        if (startPoint)
-        {
-            window.draw(sBottomPlat);
-        }
+        // Рисуем нижнюю платформу с учетом смещения
+        sf::Sprite tempPlat = sBottomPlat;
+        tempPlat.setTextureRect(sf::IntRect(
+            0,
+            0,
+            ground.getSize().x,
+            ground.getSize().y - static_cast<int>(bottomOffset)));
+        tempPlat.setPosition(0, WINDOW_HEIGHT - ground.getSize().y + bottomOffset);
+        window.draw(tempPlat);
 
-        // Отрисовка обычных платформ
+        // Рисуем обычные платформы
         for (int i = 0; i < 10; i++)
         {
-            sPlat.setPosition(plat[i].x, plat[i].y);
+            sPlat.setPosition(static_cast<float>(plat[i].x), static_cast<float>(plat[i].y));
             window.draw(sPlat);
         }
 
