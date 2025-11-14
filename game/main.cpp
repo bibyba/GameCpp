@@ -1,23 +1,129 @@
-/*
-TODO
-1) Сделай нормальную стартовую платформу ( пока хотя бы в виде фигуры)
-2) Продумать логику появления платформ
-3) Добавить ограничения в прыжке по бокам
-4) Посмотреть как тут все работает по delta time , переделать
-5) Изменить спрайт персонажа
-6) изменить тестуру
-*/
-
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include <ctime>
+#include <limits>
 
 struct point
 {
-    int x, y;
+    float x, y;
 };
 
-sf::Text createGameOverText(const sf::Font &font, unsigned windowWidth, unsigned windowHeight)
+constexpr int PLATFORM_COUNT = 5;
+
+void createPlatforms(point plat[], int count,
+                     unsigned windowWidth, unsigned windowHeight,
+                     float platWidth, float platHeight)
+{
+    int minGap = 100; // минимальный вертикальный промежуток
+    int maxGap = 190; // максимальный вертикальный промежуток
+
+    int currentY = windowHeight - 200; // стартовая позиция первой платформы снизу
+
+    for (int i = 0; i < count; i++)
+    {
+        plat[i].x = std::rand() % static_cast<int>(windowWidth - platWidth);
+        plat[i].y = currentY;
+
+        int gap = minGap + std::rand() % (maxGap - minGap + 1);
+        currentY -= gap;
+
+        if (currentY < 0)
+            currentY = 0;
+    }
+}
+
+void updatePlatforms(point plat[], int count,
+                     float platWidth, float platHeight,
+                     unsigned windowWidth, unsigned windowHeight,
+                     float cameraShift)
+{
+    for (int i = 0; i < count; i++)
+    {
+        plat[i].y += cameraShift; // двигаем на сдвиг камеры
+
+        if (plat[i].y > windowHeight)
+        {
+            plat[i].y = -platHeight;
+            plat[i].x = std::rand() % int(windowWidth - platWidth);
+        }
+    }
+}
+
+sf::Sprite createBottomPlatform(const sf::Texture &ground,
+                                unsigned windowWidth, unsigned windowHeight,
+                                float &bottomHeight)
+{
+    sf::Sprite sBottomPlat(ground);
+
+    float scaleX = static_cast<float>(windowWidth) / ground.getSize().x;
+    float scaleY = 1.0f;
+
+    sBottomPlat.setScale(scaleX, scaleY);
+    sBottomPlat.setPosition(0, windowHeight - ground.getSize().y);
+
+    bottomHeight = sBottomPlat.getGlobalBounds().height;
+
+    return sBottomPlat;
+}
+
+bool isOnPlatform(
+    float herroX, float herroY,
+    float heroWidth, float heroHeight,
+    float platX, float platY,
+    float platWidth, float platHeight,
+    float dy, float deltaTime)
+{
+    const float EPS = 5.f; // игровой эпсилон
+
+    float trim = heroWidth * 0.2f;
+
+    float heroLeft = herroX - heroWidth / 2.f + trim;
+    float heroRight = herroX + heroWidth / 2.f - trim;
+    float heroBottom = herroY + heroHeight / 2.f;
+
+    float nextHeroBottom = heroBottom + dy * deltaTime;
+
+    float platLeft = platX;
+    float platRight = platX + platWidth;
+    float platTop = platY;
+
+    return (dy > 0 &&
+            heroBottom <= platTop + EPS &&
+            nextHeroBottom >= platTop - EPS &&
+            heroRight > platLeft &&
+            heroLeft < platRight);
+}
+
+void moveHero(float &herroX, float &dy, bool onPlatform,
+              float deltaTime, sf::Sprite &sPers,
+              float moveSpeed = 600.f, float jumpSpeed = 800.f)
+{
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::D) ||
+        sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
+    {
+        sPers.setScale(-1.f, 1.f);
+        herroX += moveSpeed * deltaTime;
+    }
+
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::A) ||
+        sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
+    {
+        sPers.setScale(1.f, 1.f);
+        herroX -= moveSpeed * deltaTime;
+    }
+
+    if ((sf::Keyboard::isKeyPressed(sf::Keyboard::W) ||
+         sf::Keyboard::isKeyPressed(sf::Keyboard::Space)) &&
+        onPlatform)
+    {
+        dy = -jumpSpeed;
+    }
+
+    sPers.setPosition(herroX, sPers.getPosition().y);
+}
+
+sf::Text createGameOverText(const sf::Font &font,
+                            unsigned windowWidth, unsigned windowHeight)
 {
     sf::Text text;
     text.setFont(font);
@@ -26,42 +132,19 @@ sf::Text createGameOverText(const sf::Font &font, unsigned windowWidth, unsigned
     text.setFillColor(sf::Color::Red);
     text.setStyle(sf::Text::Bold);
 
-    sf::FloatRect textBounds = text.getLocalBounds();
-    text.setOrigin(textBounds.left + textBounds.width / 2.f,
-                   textBounds.top + textBounds.height / 2.f);
+    sf::FloatRect bounds = text.getLocalBounds();
+    text.setOrigin(bounds.left + bounds.width / 2.f,
+                   bounds.top + bounds.height / 2.f);
     text.setPosition(windowWidth / 2.f, windowHeight / 2.f);
 
     return text;
 }
 
-void createPlatforms(point plat[], int count, unsigned windowWidth, unsigned windowHeight)
-{
-    for (int i = 0; i < count; i++)
-    {
-        plat[i].x = std::rand() % windowWidth;
-        plat[i].y = std::rand() % windowHeight;
-    }
-}
-
-sf::Sprite createBottomPlatform(const sf::Texture &ground, unsigned windowWidth, unsigned windowHeight, float &bottomHeight)
-{
-    sf::Sprite sBottomPlat(ground);
-
-    float scaleX = static_cast<float>(windowWidth) / ground.getSize().x;
-    float scaleY = 1.0f;
-    sBottomPlat.setScale(scaleX, scaleY);
-
-    sBottomPlat.setPosition(0, windowHeight - ground.getSize().y);
-
-    bottomHeight = sBottomPlat.getGlobalBounds().height;
-
-    return sBottomPlat;
-}
-
 int main()
 {
-    constexpr unsigned WINDOW_WIDTH = 600;  // ширина экрана
-    constexpr unsigned WINDOW_HEIGHT = 800; // высота экрана
+    constexpr unsigned WINDOW_WIDTH = 600;
+    constexpr unsigned WINDOW_HEIGHT = 800;
+
     std::srand(static_cast<unsigned>(std::time(0)));
 
     sf::Font font;
@@ -71,133 +154,120 @@ int main()
         return -1;
     }
 
-    sf::Text gameOverText = createGameOverText(font, WINDOW_WIDTH, WINDOW_HEIGHT);
-
-    sf::RenderWindow window(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT), "Jumper Game!");
-    window.setFramerateLimit(60);
+    sf::RenderWindow window(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
+                            "Jumper Game!");
 
     sf::Texture background, ground, platform, hero;
+
     background.loadFromFile("C:/CppCourse/game/game/images/background.png");
     ground.loadFromFile("C:/CppCourse/game/game/images/ground.png");
     platform.loadFromFile("C:/CppCourse/game/game/images/platform.png");
-    hero.loadFromFile("C:/CppCourse/game/game/images/doodle.png");
+    hero.loadFromFile("C:/CppCourse/game/game/images/hero.png");
 
-    sf::Sprite sBackground(background), sPlat(platform), sPers(hero);
+    sf::Sprite sBackground(background),
+        sPlat(platform),
+        sPers(hero);
 
     sBackground.setScale(
-        static_cast<float>(WINDOW_WIDTH) / background.getSize().x,
-        static_cast<float>(WINDOW_HEIGHT) / background.getSize().y);
+        float(WINDOW_WIDTH) / background.getSize().x,
+        float(WINDOW_HEIGHT) / background.getSize().y);
 
-    point plat[20];
-    createPlatforms(plat, 10, WINDOW_WIDTH, WINDOW_HEIGHT);
+    float platWidth = sPlat.getGlobalBounds().width;
+    float platHeight = sPlat.getGlobalBounds().height;
 
-    float bottomHeight = 0;
-    float bottomOffset = 0;
-    sf::Sprite sBottomPlat = createBottomPlatform(ground, WINDOW_WIDTH, WINDOW_HEIGHT, bottomHeight);
+    point plat[PLATFORM_COUNT];
+    createPlatforms(plat, PLATFORM_COUNT,
+                    WINDOW_WIDTH, WINDOW_HEIGHT,
+                    platWidth, platHeight);
 
-    int herroX = WINDOW_WIDTH / 2;
-    int cameraFollowHeight = 200;
-    float persHeight = sPers.getGlobalBounds().height;
-    int herroY = sBottomPlat.getPosition().y - persHeight;
-    float dx = 0, dy = 0;
+    float bottomHeight = 0, bottomOffset = 0;
+    sf::Sprite sBottomPlat = createBottomPlatform(
+        ground, WINDOW_WIDTH, WINDOW_HEIGHT, bottomHeight);
+
+    float cameraFollowHeight = 200.f;
+
+    float dx = 0.f, dy = 0.f;
+    float heroWidth = sPers.getGlobalBounds().width;
+    float heroHeight = sPers.getGlobalBounds().height;
+
+    sPers.setOrigin(heroWidth / 2.f, heroHeight / 2.f);
+
+    float herroX = WINDOW_WIDTH / 2.f;
+    float herroY = sBottomPlat.getPosition().y - heroHeight / 2.f;
+
+    sf::Clock clock;
+    sf::Text gameOverText = createGameOverText(font, WINDOW_WIDTH, WINDOW_HEIGHT);
 
     while (window.isOpen())
     {
+        float deltaTime = clock.restart().asSeconds();
         sf::Event e;
+
         while (window.pollEvent(e))
         {
             if (e.type == sf::Event::Closed)
                 window.close();
         }
 
-        // Движение персонажа
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::D))
-            herroX += 3;
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::A))
-            herroX -= 3;
-
         bool onPlatform = false;
 
-        // Проверка столкновения с обычными платформами
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < PLATFORM_COUNT; i++)
         {
-            if ((herroX + 50 > plat[i].x) && (herroX + 20 < plat[i].x + 68) &&
-                (herroY + 70 > plat[i].y) && (herroY + 70 < plat[i].y + 14) && (dy > 0))
+            if (isOnPlatform(herroX, herroY,
+                             heroWidth, heroHeight,
+                             plat[i].x, plat[i].y,
+                             platWidth, platHeight, dy, deltaTime))
             {
                 dy = 0;
-                herroY = plat[i].y - 70;
+                herroY = plat[i].y - heroHeight / 2.f;
                 onPlatform = true;
             }
         }
 
-        // Проверка столкновения со стартовой платформой
         float bottomPlatTop = WINDOW_HEIGHT - bottomHeight + bottomOffset;
-        float persHeight = sPers.getGlobalBounds().height;
+        float bottomPlatHeight = 1.f;
 
-        std::cout << "herroY: " << herroY
-                  << " | bottomPlatTop: "
-                  << bottomPlatTop
-                  << " | bottomOffset: "
-                  << bottomOffset
-                  << " | herroHeight: "
-                  << persHeight
-                  << std::endl;
-
-        if (herroY + persHeight > bottomPlatTop)
+        if (isOnPlatform(herroX, herroY,
+                         heroWidth, heroHeight,
+                         0.f, bottomPlatTop,
+                         float(WINDOW_WIDTH), bottomPlatHeight, dy, deltaTime))
         {
             dy = 0;
-            herroY = bottomPlatTop - persHeight;
+            herroY = bottomPlatTop - heroHeight / 2.f;
             onPlatform = true;
         }
 
-        // Прыжок
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::W) && onPlatform)
+        moveHero(herroX, dy, onPlatform, deltaTime, sPers);
+
+        if (!onPlatform)
         {
-            dy = -10;
+            float gravity = 1000.f;
+            dy += gravity * deltaTime;
         }
 
-        // Гравитация
-        dy += 0.2f;
-        herroY += dy;
-
-        // Подъём камеры, если персонаж выше пороговой высоты
-        if (herroY < cameraFollowHeight)
+        herroY += dy * deltaTime;
+        if (dy < 0 && herroY < cameraFollowHeight)
         {
-            float diff = cameraFollowHeight - herroY;
-            herroY = cameraFollowHeight; // фиксируем персонажа
-            bottomOffset += -dy;         // сдвиг нижней платформы
+            // на сколько нужно поднять камеру
+            float cameraShift = -dy * deltaTime;
 
+            // фиксируем героя на линии камеры
+            herroY = cameraFollowHeight;
+
+            // двигаем нижнюю платформу
+            bottomOffset += cameraShift;
             if (bottomOffset > bottomHeight)
-                bottomOffset = bottomHeight; // не поднимаем выше платформы
+                bottomOffset = bottomHeight;
 
-            // Сдвигаем обычные платформы
-            for (int i = 0; i < 10; i++)
-            {
-                plat[i].y -= dy;
-                if (plat[i].y > WINDOW_HEIGHT)
-                {
-                    plat[i].y = 0;
-                    plat[i].x = std::rand() % WINDOW_WIDTH;
-                }
-            }
+            // двигаем обычные платформы
+            updatePlatforms(plat, PLATFORM_COUNT,
+                            platWidth, platHeight,
+                            WINDOW_WIDTH, WINDOW_HEIGHT,
+                            cameraShift);
         }
-
-        // Проверка падения персонажа
-        if (herroY + persHeight >= WINDOW_HEIGHT)
+        // Game Over
+        if (herroY + heroHeight / 2.f >= WINDOW_HEIGHT)
         {
-
-            std::cout << "herroYlast: "
-                      << herroY
-                      << " | herroHeightlast: "
-                      << persHeight
-                      << " | bottomPlatTop: "
-                      << bottomPlatTop
-                      << " | WINDOW_HEIGHT: "
-                      << WINDOW_HEIGHT
-                      << " | bottomOffset: "
-                      << bottomOffset
-                      << std::endl;
-
             window.clear();
             window.draw(gameOverText);
             window.display();
@@ -205,27 +275,24 @@ int main()
             break;
         }
 
-        // Установка позиции персонажа
-        sPers.setPosition(static_cast<float>(herroX), static_cast<float>(herroY));
+        sPers.setPosition(herroX, herroY);
 
-        // Рендеринг
         window.clear();
         window.draw(sBackground);
 
-        // Рисуем нижнюю платформу с учетом смещения
+        // Нижняя платформа
         sf::Sprite tempPlat = sBottomPlat;
         tempPlat.setTextureRect(sf::IntRect(
-            0,
-            0,
+            0, 0,
             ground.getSize().x,
-            ground.getSize().y - static_cast<int>(bottomOffset)));
+            ground.getSize().y - int(bottomOffset)));
         tempPlat.setPosition(0, WINDOW_HEIGHT - ground.getSize().y + bottomOffset);
         window.draw(tempPlat);
 
-        // Рисуем обычные платформы
-        for (int i = 0; i < 10; i++)
+        // Обычные платформы
+        for (int i = 0; i < PLATFORM_COUNT; i++)
         {
-            sPlat.setPosition(static_cast<float>(plat[i].x), static_cast<float>(plat[i].y));
+            sPlat.setPosition(float(plat[i].x), float(plat[i].y));
             window.draw(sPlat);
         }
 
