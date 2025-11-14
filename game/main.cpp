@@ -96,7 +96,7 @@ bool isOnPlatform(
 
 void moveHero(float &herroX, float &dy, bool onPlatform,
               float deltaTime, sf::Sprite &sPers,
-              float moveSpeed = 600.f, float jumpSpeed = 800.f)
+              float moveSpeed = 400.f, float jumpSpeed = 800.f)
 {
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::D) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
