@@ -1,3 +1,11 @@
+/*
+1. Должен ли герой приыгать только внутри экрана по оси X? или может выпрыгивать за экран и появляться с другой стороны?
+2. Как сделать управление стрельбой ? Как целиться мышкой?
+3. Нужно ли делать классы для платформ, предметов, врагов?
+4. На экране с каким расширением тестировать, нужна ли адаптивность?
+5. Как правильно разбить проект по файлам?
+*/
+
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include <ctime>
@@ -14,21 +22,21 @@ void createPlatforms(point plat[], int count,
                      unsigned windowWidth, unsigned windowHeight,
                      float platWidth, float platHeight)
 {
-    int minGap = 100; // минимальный вертикальный промежуток
-    int maxGap = 190; // максимальный вертикальный промежуток
+    int minGap = 100;
+    int maxGap = 190;
 
-    int currentY = windowHeight - 200; // стартовая позиция первой платформы снизу
+    int firstPlatformY = windowHeight - 200;
 
     for (int i = 0; i < count; i++)
     {
         plat[i].x = std::rand() % static_cast<int>(windowWidth - platWidth);
-        plat[i].y = currentY;
+        plat[i].y = firstPlatformY;
 
         int gap = minGap + std::rand() % (maxGap - minGap + 1);
-        currentY -= gap;
+        firstPlatformY -= gap;
 
-        if (currentY < 0)
-            currentY = 0;
+        if (firstPlatformY < 0)
+            firstPlatformY = 0;
     }
 }
 
@@ -73,7 +81,7 @@ bool isOnPlatform(
     float platWidth, float platHeight,
     float dy, float deltaTime)
 {
-    const float EPS = 5.f; // игровой эпсилон
+    const float EPS = 5.f; // надо поменять
 
     float trim = heroWidth * 0.2f;
 
@@ -155,7 +163,7 @@ int main()
     }
 
     sf::RenderWindow window(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-                            "Jumper Game!");
+                            "Void Jump!");
 
     sf::Texture background, ground, platform, hero;
 
@@ -225,12 +233,13 @@ int main()
         }
 
         float bottomPlatTop = WINDOW_HEIGHT - bottomHeight + bottomOffset;
-        float bottomPlatHeight = 1.f;
+        float bottomPlatHeight = 40.f;
 
         if (isOnPlatform(herroX, herroY,
                          heroWidth, heroHeight,
                          0.f, bottomPlatTop,
-                         float(WINDOW_WIDTH), bottomPlatHeight, dy, deltaTime))
+                         float(WINDOW_WIDTH), bottomPlatHeight, dy, deltaTime) &&
+            bottomPlatTop < WINDOW_HEIGHT)
         {
             dy = 0;
             herroY = bottomPlatTop - heroHeight / 2.f;
@@ -245,27 +254,27 @@ int main()
             dy += gravity * deltaTime;
         }
 
+        std::cout << "herroY: " << herroY << std::endl;
+        std::cout << "cameraFollowHeight: " << cameraFollowHeight << std::endl;
+
         herroY += dy * deltaTime;
         if (dy < 0 && herroY < cameraFollowHeight)
         {
-            // на сколько нужно поднять камеру
             float cameraShift = -dy * deltaTime;
-
-            // фиксируем героя на линии камеры
             herroY = cameraFollowHeight;
-
-            // двигаем нижнюю платформу
             bottomOffset += cameraShift;
             if (bottomOffset > bottomHeight)
                 bottomOffset = bottomHeight;
 
-            // двигаем обычные платформы
             updatePlatforms(plat, PLATFORM_COUNT,
                             platWidth, platHeight,
                             WINDOW_WIDTH, WINDOW_HEIGHT,
                             cameraShift);
         }
+
         // Game Over
+        // double epsilon = std::numeric_limits<double>::epsilon();
+        // double epsilon = 5.0f;
         if (herroY + heroHeight / 2.f >= WINDOW_HEIGHT)
         {
             window.clear();
@@ -280,16 +289,14 @@ int main()
         window.clear();
         window.draw(sBackground);
 
-        // Нижняя платформа
-        sf::Sprite tempPlat = sBottomPlat;
-        tempPlat.setTextureRect(sf::IntRect(
+        // обрезание нижней платформы
+        sBottomPlat.setTextureRect(sf::IntRect(
             0, 0,
             ground.getSize().x,
             ground.getSize().y - int(bottomOffset)));
-        tempPlat.setPosition(0, WINDOW_HEIGHT - ground.getSize().y + bottomOffset);
-        window.draw(tempPlat);
+        sBottomPlat.setPosition(0, WINDOW_HEIGHT - ground.getSize().y + bottomOffset);
+        window.draw(sBottomPlat);
 
-        // Обычные платформы
         for (int i = 0; i < PLATFORM_COUNT; i++)
         {
             sPlat.setPosition(float(plat[i].x), float(plat[i].y));
