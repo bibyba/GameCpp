@@ -10,6 +10,7 @@
 #include <iostream>
 #include <ctime>
 #include <limits>
+#include <cmath>
 #include "game.h"
 
 struct point
@@ -20,18 +21,54 @@ struct point
 struct Bullet
 {
     sf::CircleShape shape;
-    float speed; // скорость пули
+    float speed;      // скорость пули
+    sf::Vector2f dir; // направление движения
 };
 
-// Создание новой пули из позиции героя
-Bullet createBullet(float heroX, float heroY)
+void updateAimLine(sf::VertexArray &aimLine,
+                   float herroX, float herroY, float heroHeight,
+                   sf::RenderWindow &window)
+{
+    // позиция мыши в мировых координатах
+    sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+    sf::Vector2f worldMousePos = window.mapPixelToCoords(mousePos);
+
+    // направление: герой → мышь
+    sf::Vector2f dir = {
+        worldMousePos.x - herroX,
+        worldMousePos.y - herroY};
+
+    // нормализация
+    float len = std::sqrt(dir.x * dir.x + dir.y * dir.y);
+    if (len != 0.f)
+    {
+        dir.x /= len;
+        dir.y /= len;
+    }
+
+    // длина линии прицела
+    const float aimLength = 70.f;
+
+    // точка ствола (в руках героя)
+    sf::Vector2f gunBase(herroX, herroY - heroHeight / 3.f);
+
+    // обновляем 2 точки линии
+    aimLine[0].position = gunBase;
+    aimLine[1].position = {
+        gunBase.x + dir.x * aimLength,
+        gunBase.y + dir.y * aimLength};
+}
+
+// Создание новой пули
+Bullet createBullet(float heroX, float heroY, sf::Vector2f direction)
 {
     Bullet b;
-    b.shape = sf::CircleShape(8.f); // радиус пули 5 пикселей
-    b.shape.setFillColor(sf::Color::Red);
-    b.shape.setOrigin(8.f, 8.f); // чтобы позиция была в центре пули
+    b.shape = sf::CircleShape(10.f);
+    b.shape.setFillColor(sf::Color::Black);
+    b.shape.setOrigin(10.f, 10.f);
     b.shape.setPosition(heroX, heroY);
-    b.speed = 1000.f; // скорость вверх
+    b.speed = 3000.f;
+    b.dir = direction; // направление движения
     return b;
 }
 
@@ -40,17 +77,15 @@ void updateBullets(std::vector<Bullet> &bullets, float deltaTime)
 {
     for (size_t i = 0; i < bullets.size();)
     {
-        bullets[i].shape.move(0, -bullets[i].speed * deltaTime); // движение вверх
+        bullets[i].shape.move(bullets[i].dir.x * bullets[i].speed * deltaTime,
+                              bullets[i].dir.y * bullets[i].speed * deltaTime);
 
-        // удаление пули, если она вышла за верх экрана
-        if (bullets[i].shape.getPosition().y < 0)
-        {
+        // удаление пули, если она вышла за экран
+        sf::Vector2f pos = bullets[i].shape.getPosition();
+        if (pos.y < 0 || pos.y > 1080 || pos.x < 0 || pos.x > 1920) // меняй под размер окна
             bullets.erase(bullets.begin() + i);
-        }
         else
-        {
             ++i;
-        }
     }
 }
 
@@ -66,7 +101,7 @@ void createPlatforms(point plat[], int count,
                      float platWidth, float platHeight)
 {
     int minGap = 100;
-    int maxGap = 190;
+    int maxGap = 180;
 
     int firstPlatformY = windowHeight - 200;
 
@@ -149,19 +184,23 @@ void moveHero(float &herroX, float &dy, bool onPlatform,
               float deltaTime, sf::Sprite &sPers,
               float moveSpeed, float jumpSpeed)
 {
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) ||
+        sf::Keyboard::isKeyPressed(sf::Keyboard::D))
     {
-        sPers.setScale(-1.f, 1.f);
+        sPers.setScale(-1.f, 1.f); // поворот вправо
         herroX += moveSpeed * deltaTime;
     }
 
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) ||
+        sf::Keyboard::isKeyPressed(sf::Keyboard::A))
     {
-        sPers.setScale(1.f, 1.f);
+        sPers.setScale(1.f, 1.f); // поворот влево
         herroX -= moveSpeed * deltaTime;
     }
 
-    if ((sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) && onPlatform)
+    if ((sf::Keyboard::isKeyPressed(sf::Keyboard::Up) ||
+         sf::Keyboard::isKeyPressed(sf::Keyboard::W)) &&
+        onPlatform)
     {
         dy = -jumpSpeed;
     }
@@ -219,6 +258,10 @@ int runGame(sf::RenderWindow &window)
 
     sf::Sprite sBackground(background), sPlat(platform), sPers(hero);
 
+    sf::VertexArray aimLine(sf::Lines, 2);
+    aimLine[0].color = sf::Color::Black;
+    aimLine[1].color = sf::Color::Black;
+
     sBackground.setScale(
         float(WINDOW_WIDTH) / background.getSize().x,
         float(WINDOW_HEIGHT) / background.getSize().y);
@@ -248,8 +291,10 @@ int runGame(sf::RenderWindow &window)
     sf::Clock clock;
 
     std::vector<Bullet> bullets;
-    float shootCooldown = 0.3f; // секунда между выстрелами
+    float shootCooldown = 0.2f; // секунда между выстрелами
     float shootTimer = 0.f;
+
+    sf::Vector2f bulletDir = {0.f, -1.f};
 
     while (window.isOpen())
     {
@@ -314,9 +359,29 @@ int runGame(sf::RenderWindow &window)
 
         shootTimer += deltaTime;
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::W) && shootTimer >= shootCooldown)
+        // Обновление направления пули по A/W/D
+        // Выстрел
+        if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && shootTimer >= shootCooldown)
         {
-            bullets.push_back(createBullet(herroX, herroY - heroHeight / 2.f));
+            // Координаты мыши в момент клика
+            sf::Vector2i mousePos = sf::Mouse::getPosition(window);
+            sf::Vector2f worldMousePos = window.mapPixelToCoords(mousePos);
+
+            // Вектор направления
+            sf::Vector2f dir = {
+                worldMousePos.x - herroX,
+                worldMousePos.y - herroY};
+
+            // Нормализация
+            float len = std::sqrt(dir.x * dir.x + dir.y * dir.y);
+            if (len != 0.f)
+            {
+                dir.x /= len;
+                dir.y /= len;
+            }
+
+            // Создание пули
+            bullets.push_back(createBullet(herroX, herroY - heroHeight / 2.f, dir));
             shootTimer = 0.f;
         }
 
@@ -333,7 +398,7 @@ int runGame(sf::RenderWindow &window)
         }
 
         sPers.setPosition(herroX, herroY);
-
+        updateAimLine(aimLine, herroX, herroY, heroHeight, window);
         window.clear();
         window.draw(sBackground);
 
@@ -352,7 +417,7 @@ int runGame(sf::RenderWindow &window)
         }
 
         drawBullets(window, bullets);
-
+        window.draw(aimLine);
         window.draw(sPers);
         window.display();
     }
