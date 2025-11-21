@@ -1,8 +1,8 @@
 /*
-1. Должен ли герой приыгать только внутри экрана по оси X? или может выпрыгивать за экран и появляться с другой стороны?
-2. Как сделать управление стрельбой ? Как целиться мышкой?
-3. Нужно ли делать классы для платформ, предметов, врагов?
-4. На экране с каким расширением тестировать, нужна ли адаптивность?
+1.  с другой стороны
+2. вверх
+3.  делать классы для платформ, предметов, врагов
+4. На экране
 5. Как правильно разбить проект по файлам?
 */
 
@@ -10,13 +10,56 @@
 #include <iostream>
 #include <ctime>
 #include <limits>
+#include "game.h"
 
 struct point
 {
     float x, y;
 };
 
-constexpr int PLATFORM_COUNT = 5;
+struct Bullet
+{
+    sf::CircleShape shape;
+    float speed; // скорость пули
+};
+
+// Создание новой пули из позиции героя
+Bullet createBullet(float heroX, float heroY)
+{
+    Bullet b;
+    b.shape = sf::CircleShape(8.f); // радиус пули 5 пикселей
+    b.shape.setFillColor(sf::Color::Red);
+    b.shape.setOrigin(8.f, 8.f); // чтобы позиция была в центре пули
+    b.shape.setPosition(heroX, heroY);
+    b.speed = 1000.f; // скорость вверх
+    return b;
+}
+
+// Обновление позиции пули
+void updateBullets(std::vector<Bullet> &bullets, float deltaTime)
+{
+    for (size_t i = 0; i < bullets.size();)
+    {
+        bullets[i].shape.move(0, -bullets[i].speed * deltaTime); // движение вверх
+
+        // удаление пули, если она вышла за верх экрана
+        if (bullets[i].shape.getPosition().y < 0)
+        {
+            bullets.erase(bullets.begin() + i);
+        }
+        else
+        {
+            ++i;
+        }
+    }
+}
+
+// Отрисовка пуль
+void drawBullets(sf::RenderWindow &window, const std::vector<Bullet> &bullets)
+{
+    for (const auto &b : bullets)
+        window.draw(b.shape);
+}
 
 void createPlatforms(point plat[], int count,
                      unsigned windowWidth, unsigned windowHeight,
@@ -47,7 +90,7 @@ void updatePlatforms(point plat[], int count,
 {
     for (int i = 0; i < count; i++)
     {
-        plat[i].y += cameraShift; // двигаем на сдвиг камеры
+        plat[i].y += cameraShift;
 
         if (plat[i].y > windowHeight)
         {
@@ -81,7 +124,7 @@ bool isOnPlatform(
     float platWidth, float platHeight,
     float dy, float deltaTime)
 {
-    const float EPS = 5.f; // надо поменять
+    const float EPS = 5.f;
 
     float trim = heroWidth * 0.2f;
 
@@ -104,25 +147,21 @@ bool isOnPlatform(
 
 void moveHero(float &herroX, float &dy, bool onPlatform,
               float deltaTime, sf::Sprite &sPers,
-              float moveSpeed = 400.f, float jumpSpeed = 800.f)
+              float moveSpeed, float jumpSpeed)
 {
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::D) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
     {
         sPers.setScale(-1.f, 1.f);
         herroX += moveSpeed * deltaTime;
     }
 
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::A) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
     {
         sPers.setScale(1.f, 1.f);
         herroX -= moveSpeed * deltaTime;
     }
 
-    if ((sf::Keyboard::isKeyPressed(sf::Keyboard::W) ||
-         sf::Keyboard::isKeyPressed(sf::Keyboard::Space)) &&
-        onPlatform)
+    if ((sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) && onPlatform)
     {
         dy = -jumpSpeed;
     }
@@ -148,12 +187,21 @@ sf::Text createGameOverText(const sf::Font &font,
     return text;
 }
 
-int main()
+int runGame(sf::RenderWindow &window)
 {
-    constexpr unsigned WINDOW_WIDTH = 600;
-    constexpr unsigned WINDOW_HEIGHT = 800;
+    unsigned WINDOW_WIDTH = window.getSize().x;
+    unsigned WINDOW_HEIGHT = window.getSize().y;
 
-    std::srand(static_cast<unsigned>(std::time(0)));
+    constexpr float MOVE_SPEED = 400.f;
+    constexpr float JUMP_SPEED = 1200.f;
+    constexpr int PLATFORM_COUNT = 5;
+    constexpr float GRAVITY = 1000.f;
+
+    float cameraFollowHeight = WINDOW_HEIGHT / 4;
+    float dx = 0.f;
+    float dy = 0.f;
+    float bottomHeight = 0;
+    float bottomOffset = 0;
 
     sf::Font font;
     if (!font.loadFromFile("C:/CppCourse/game/game/fonts/RobotoMono-VariableFont_wght.ttf"))
@@ -162,9 +210,6 @@ int main()
         return -1;
     }
 
-    sf::RenderWindow window(sf::VideoMode(WINDOW_WIDTH, WINDOW_HEIGHT),
-                            "Void Jump!");
-
     sf::Texture background, ground, platform, hero;
 
     background.loadFromFile("C:/CppCourse/game/game/images/background.png");
@@ -172,9 +217,7 @@ int main()
     platform.loadFromFile("C:/CppCourse/game/game/images/platform.png");
     hero.loadFromFile("C:/CppCourse/game/game/images/hero.png");
 
-    sf::Sprite sBackground(background),
-        sPlat(platform),
-        sPers(hero);
+    sf::Sprite sBackground(background), sPlat(platform), sPers(hero);
 
     sBackground.setScale(
         float(WINDOW_WIDTH) / background.getSize().x,
@@ -188,13 +231,9 @@ int main()
                     WINDOW_WIDTH, WINDOW_HEIGHT,
                     platWidth, platHeight);
 
-    float bottomHeight = 0, bottomOffset = 0;
     sf::Sprite sBottomPlat = createBottomPlatform(
         ground, WINDOW_WIDTH, WINDOW_HEIGHT, bottomHeight);
 
-    float cameraFollowHeight = 200.f;
-
-    float dx = 0.f, dy = 0.f;
     float heroWidth = sPers.getGlobalBounds().width;
     float heroHeight = sPers.getGlobalBounds().height;
 
@@ -203,8 +242,14 @@ int main()
     float herroX = WINDOW_WIDTH / 2.f;
     float herroY = sBottomPlat.getPosition().y - heroHeight / 2.f;
 
-    sf::Clock clock;
+    float bottomPlatHeight = sBottomPlat.getGlobalBounds().height;
+
     sf::Text gameOverText = createGameOverText(font, WINDOW_WIDTH, WINDOW_HEIGHT);
+    sf::Clock clock;
+
+    std::vector<Bullet> bullets;
+    float shootCooldown = 0.3f; // секунда между выстрелами
+    float shootTimer = 0.f;
 
     while (window.isOpen())
     {
@@ -214,7 +259,7 @@ int main()
         while (window.pollEvent(e))
         {
             if (e.type == sf::Event::Closed)
-                window.close();
+                return 0;
         }
 
         bool onPlatform = false;
@@ -233,7 +278,6 @@ int main()
         }
 
         float bottomPlatTop = WINDOW_HEIGHT - bottomHeight + bottomOffset;
-        float bottomPlatHeight = 40.f;
 
         if (isOnPlatform(herroX, herroY,
                          heroWidth, heroHeight,
@@ -246,16 +290,12 @@ int main()
             onPlatform = true;
         }
 
-        moveHero(herroX, dy, onPlatform, deltaTime, sPers);
+        moveHero(herroX, dy, onPlatform, deltaTime, sPers, MOVE_SPEED, JUMP_SPEED);
 
         if (!onPlatform)
         {
-            float gravity = 1000.f;
-            dy += gravity * deltaTime;
+            dy += GRAVITY * deltaTime;
         }
-
-        std::cout << "herroY: " << herroY << std::endl;
-        std::cout << "cameraFollowHeight: " << cameraFollowHeight << std::endl;
 
         herroY += dy * deltaTime;
         if (dy < 0 && herroY < cameraFollowHeight)
@@ -272,16 +312,24 @@ int main()
                             cameraShift);
         }
 
-        // Game Over
-        // double epsilon = std::numeric_limits<double>::epsilon();
-        // double epsilon = 5.0f;
+        shootTimer += deltaTime;
+
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::W) && shootTimer >= shootCooldown)
+        {
+            bullets.push_back(createBullet(herroX, herroY - heroHeight / 2.f));
+            shootTimer = 0.f;
+        }
+
+        // Обновление пуль
+        updateBullets(bullets, deltaTime);
+
         if (herroY + heroHeight / 2.f >= WINDOW_HEIGHT)
         {
             window.clear();
             window.draw(gameOverText);
             window.display();
-            sf::sleep(sf::seconds(2));
-            break;
+            sf::sleep(sf::seconds(1));
+            return 0;
         }
 
         sPers.setPosition(herroX, herroY);
@@ -302,6 +350,8 @@ int main()
             sPlat.setPosition(float(plat[i].x), float(plat[i].y));
             window.draw(sPlat);
         }
+
+        drawBullets(window, bullets);
 
         window.draw(sPers);
         window.display();
