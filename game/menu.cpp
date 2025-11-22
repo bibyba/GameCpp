@@ -62,10 +62,26 @@ bool loadBackground(const std::string &path,
     return true;
 }
 
+void updateMenuSelection(int &selected, int itemsCount, sf::Keyboard::Key key)
+{
+    if (key == sf::Keyboard::Up)
+    {
+        selected--;
+        if (selected < 0)
+            selected = itemsCount - 1;
+    }
+    else if (key == sf::Keyboard::Down)
+    {
+        selected++;
+        if (selected >= itemsCount)
+            selected = 0;
+    }
+}
+
 int runMenu(sf::RenderWindow &window, const sf::Font &font)
 {
     sf::Text title = createTitle(font, window);
-    std::vector<std::string> items = {"Play", "Settings", "Exit"};
+    std::vector<std::string> items = {"Play", "Rating", "Exit"};
     std::vector<sf::Text> menuText = createMenuItems(items, font, window);
     int selected = 0;
 
@@ -87,18 +103,8 @@ int runMenu(sf::RenderWindow &window, const sf::Font &font)
 
             if (event.type == sf::Event::KeyPressed)
             {
-                if (event.key.code == sf::Keyboard::Up)
-                {
-                    selected--;
-                    if (selected < 0)
-                        selected = items.size() - 1;
-                }
-                if (event.key.code == sf::Keyboard::Down)
-                {
-                    selected++;
-                    if (selected >= (int)items.size())
-                        selected = 0;
-                }
+                updateMenuSelection(selected, items.size(), event.key.code);
+
                 if (event.key.code == sf::Keyboard::Enter)
                 {
                     return selected;
