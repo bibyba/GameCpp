@@ -1,12 +1,3 @@
-
-/*
-1.  с другой стороны
-2. вверх
-3.  делать классы для платформ, предметов, врагов
-4. На экране
-5. Как правильно разбить проект по файлам?
-*/
-
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include <ctime>
@@ -22,8 +13,8 @@ struct point
 struct Bullet
 {
     sf::CircleShape shape;
-    float speed;      // скорость пули
-    sf::Vector2f dir; // направление движения
+    float speed;
+    sf::Vector2f dir;
 };
 
 sf::Text createScoreText(const sf::Font &font, unsigned windowWidth)
@@ -47,9 +38,35 @@ void updateScoreText(sf::Text &scoreText, float score)
     scoreText.setString("Score: " + std::to_string(int(score)));
 }
 
+Bullet createBullet(float heroX, float heroY, sf::Vector2f direction)
+{
+    Bullet b;
+    b.shape = sf::CircleShape(10.f);
+    b.shape.setFillColor(sf::Color::Black);
+    b.shape.setOrigin(10.f, 10.f);
+    b.shape.setPosition(heroX, heroY);
+    b.speed = 3000.f;
+    b.dir = direction;
+    return b;
+}
+
+void updateBullets(std::vector<Bullet> &bullets, float deltaTime)
+{
+    for (size_t i = 0; i < bullets.size();)
+    {
+        bullets[i].shape.move(bullets[i].dir.x * bullets[i].speed * deltaTime,
+                              bullets[i].dir.y * bullets[i].speed * deltaTime);
+
+        sf::Vector2f pos = bullets[i].shape.getPosition();
+        if (pos.y < 0 || pos.y > 1080 || pos.x < 0 || pos.x > 1920)
+            bullets.erase(bullets.begin() + i);
+        else
+            ++i;
+    }
+}
+
 sf::Vector2f snapDirection(sf::Vector2f dir)
 {
-    // Нормализуем вектор
     float len = std::sqrt(dir.x * dir.x + dir.y * dir.y);
     if (len != 0.f)
     {
@@ -57,18 +74,15 @@ sf::Vector2f snapDirection(sf::Vector2f dir)
         dir.y /= len;
     }
 
-    // Фиксированные направления (x, y)
     std::vector<sf::Vector2f> fixedDirs = {
-        {0.f, -1.f},        // вверх (90°)
-        {-0.707f, -0.707f}, // вверх-влево (135°)
-        {0.707f, -0.707f},  // вверх-вправо (45°)
-        {-1.f, 0.f},        // влево (180°)
-        {1.f, 0.f}          // вправо (0°)
-    };
+        {0.f, -1.f},
+        {-0.707f, -0.707f},
+        {0.707f, -0.707f},
+        {-1.f, 0.f},
+        {1.f, 0.f}};
 
-    // Выбираем ближайшее направление
     sf::Vector2f bestDir = fixedDirs[0];
-    float maxDot = dir.x * bestDir.x + dir.y * bestDir.y; // косинус угла
+    float maxDot = dir.x * bestDir.x + dir.y * bestDir.y;
     for (auto &d : fixedDirs)
     {
         float dot = dir.x * d.x + dir.y * d.y;
@@ -81,71 +95,6 @@ sf::Vector2f snapDirection(sf::Vector2f dir)
     return bestDir;
 }
 
-void updateAimLine(sf::VertexArray &aimLine,
-                   float herroX, float herroY, float heroHeight,
-                   sf::RenderWindow &window)
-{
-    // позиция мыши в мировых координатах
-    sf::Vector2i mousePos = sf::Mouse::getPosition(window);
-    sf::Vector2f worldMousePos = window.mapPixelToCoords(mousePos);
-
-    // направление: герой → мышь
-    sf::Vector2f dir = {
-        worldMousePos.x - herroX,
-        worldMousePos.y - herroY};
-
-    // нормализация
-    float len = std::sqrt(dir.x * dir.x + dir.y * dir.y);
-    if (len != 0.f)
-    {
-        dir.x /= len;
-        dir.y /= len;
-    }
-
-    // длина линии прицела
-    const float aimLength = 70.f;
-
-    // точка ствола (в руках героя)
-    sf::Vector2f gunBase(herroX, herroY - heroHeight / 3.f);
-
-    // обновляем 2 точки линии
-    aimLine[0].position = gunBase;
-    aimLine[1].position = {
-        gunBase.x + dir.x * aimLength,
-        gunBase.y + dir.y * aimLength};
-}
-
-// Создание новой пули
-Bullet createBullet(float heroX, float heroY, sf::Vector2f direction)
-{
-    Bullet b;
-    b.shape = sf::CircleShape(10.f);
-    b.shape.setFillColor(sf::Color::Black);
-    b.shape.setOrigin(10.f, 10.f);
-    b.shape.setPosition(heroX, heroY);
-    b.speed = 3000.f;
-    b.dir = direction; // направление движения
-    return b;
-}
-
-// Обновление позиции пули
-void updateBullets(std::vector<Bullet> &bullets, float deltaTime)
-{
-    for (size_t i = 0; i < bullets.size();)
-    {
-        bullets[i].shape.move(bullets[i].dir.x * bullets[i].speed * deltaTime,
-                              bullets[i].dir.y * bullets[i].speed * deltaTime);
-
-        // удаление пули, если она вышла за экран
-        sf::Vector2f pos = bullets[i].shape.getPosition();
-        if (pos.y < 0 || pos.y > 1080 || pos.x < 0 || pos.x > 1920) // меняй под размер окна
-            bullets.erase(bullets.begin() + i);
-        else
-            ++i;
-    }
-}
-
-// Отрисовка пуль
 void drawBullets(sf::RenderWindow &window, const std::vector<Bullet> &bullets)
 {
     for (const auto &b : bullets)
@@ -255,7 +204,6 @@ void moveHero(float &herroX, float &dy, bool onPlatform,
         herroX -= moveSpeed * deltaTime;
     }
 
-    // Прыжок
     if ((sf::Keyboard::isKeyPressed(sf::Keyboard::Up) ||
          sf::Keyboard::isKeyPressed(sf::Keyboard::W)) &&
         onPlatform)
@@ -263,7 +211,6 @@ void moveHero(float &herroX, float &dy, bool onPlatform,
         dy = -jumpSpeed;
     }
 
-    // Телепортирование
     if (herroX < 0)
         herroX = windowWidth;
     else if (herroX > windowWidth)
@@ -292,8 +239,8 @@ sf::Text createGameOverText(const sf::Font &font,
 
 int runGame(sf::RenderWindow &window)
 {
-    unsigned WINDOW_WIDTH = window.getSize().x;
-    unsigned WINDOW_HEIGHT = window.getSize().y;
+    const unsigned WINDOW_WIDTH = window.getSize().x;
+    const unsigned WINDOW_HEIGHT = window.getSize().y;
 
     constexpr float MOVE_SPEED = 500.f;
     constexpr float JUMP_SPEED = 1200.f;
@@ -301,79 +248,63 @@ int runGame(sf::RenderWindow &window)
     constexpr float GRAVITY = 1000.f;
 
     float cameraFollowHeight = WINDOW_HEIGHT / 4;
-    float dx = 0.f;
-    float dy = 0.f;
-    float bottomHeight = 0;
-    float bottomOffset = 0;
+    float bottomOffset = 0.f;
 
+    float herroX = WINDOW_WIDTH / 2.f;
+    float herroY = 0.f;
+    float dy = 0.f;
+    float heroWidth = 0.f;
+    float heroHeight = 0.f;
+    float maxHeightReached = 0.f;
+
+    point plat[PLATFORM_COUNT];
+    float platWidth = 0.f;
+    float platHeight = 0.f;
+    float bottomHeight = 0.f;
+    float bottomPlatHeight = 0.f;
+
+    float score = 0.f;
     sf::Font font;
     if (!font.loadFromFile("C:/CppCourse/game/game/fonts/RobotoMono-VariableFont_wght.ttf"))
     {
         std::cerr << "cant load font!" << std::endl;
         return -1;
     }
-
-    float score = 0.f;
     sf::Text scoreText = createScoreText(font, WINDOW_WIDTH);
-
-    sf::Texture heroStraight, heroCorner, heroUp;
-    heroStraight.loadFromFile("C:/CppCourse/game/game/images/hero_fire_straight.png");
-    heroCorner.loadFromFile("C:/CppCourse/game/game/images/hero_fire_corner.png");
-    heroUp.loadFromFile("C:/CppCourse/game/game/images/hero_fire_up.png");
+    sf::Text gameOverText = createGameOverText(font, WINDOW_WIDTH, WINDOW_HEIGHT);
 
     sf::Texture background, ground, platform, hero;
-
     background.loadFromFile("C:/CppCourse/game/game/images/background.png");
     ground.loadFromFile("C:/CppCourse/game/game/images/ground.png");
     platform.loadFromFile("C:/CppCourse/game/game/images/platform.png");
     hero.loadFromFile("C:/CppCourse/game/game/images/hero.png");
 
-    sf::Sprite sBackground(background), sPlat(platform), sPers(hero);
-
-    sf::Texture gunTexture;
-    if (!gunTexture.loadFromFile("C:/CppCourse/game/game/images/gun.png"))
-    {
-        std::cerr << "Can't load gun texture!" << std::endl;
-        return -1;
-    }
-
-    sf::VertexArray aimLine(sf::Lines, 2);
-    aimLine[0].color = sf::Color::Black;
-    aimLine[1].color = sf::Color::Black;
+    sf::Sprite sBackground(background);
+    sf::Sprite sPlat(platform);
+    sf::Sprite sPers(hero);
 
     sBackground.setScale(
         float(WINDOW_WIDTH) / background.getSize().x,
         float(WINDOW_HEIGHT) / background.getSize().y);
 
-    float platWidth = sPlat.getGlobalBounds().width;
-    float platHeight = sPlat.getGlobalBounds().height;
+    platWidth = sPlat.getGlobalBounds().width;
+    platHeight = sPlat.getGlobalBounds().height;
 
-    point plat[PLATFORM_COUNT];
-    createPlatforms(plat, PLATFORM_COUNT,
-                    WINDOW_WIDTH, WINDOW_HEIGHT,
-                    platWidth, platHeight);
+    createPlatforms(plat, PLATFORM_COUNT, WINDOW_WIDTH, WINDOW_HEIGHT, platWidth, platHeight);
 
-    sf::Sprite sBottomPlat = createBottomPlatform(
-        ground, WINDOW_WIDTH, WINDOW_HEIGHT, bottomHeight);
+    sf::Sprite sBottomPlat = createBottomPlatform(ground, WINDOW_WIDTH, WINDOW_HEIGHT, bottomHeight);
+    bottomPlatHeight = sBottomPlat.getGlobalBounds().height;
 
-    float heroWidth = sPers.getGlobalBounds().width;
-    float heroHeight = sPers.getGlobalBounds().height;
-
+    heroWidth = sPers.getGlobalBounds().width;
+    heroHeight = sPers.getGlobalBounds().height;
     sPers.setOrigin(heroWidth / 2.f, heroHeight / 2.f);
+    herroY = sBottomPlat.getPosition().y - heroHeight / 2.f;
 
-    float herroX = WINDOW_WIDTH / 2.f;
-    float herroY = sBottomPlat.getPosition().y - heroHeight / 2.f;
-    float maxHeightReached = herroY;
-
-    float bottomPlatHeight = sBottomPlat.getGlobalBounds().height;
-
-    sf::Text gameOverText = createGameOverText(font, WINDOW_WIDTH, WINDOW_HEIGHT);
     sf::Clock clock;
 
     std::vector<Bullet> bullets;
-    float shootCooldown = 0.2f; // секунда между выстрелами
+    float shootCooldown = 0.2f;
     float shootTimer = 0.f;
-
     sf::Vector2f bulletDir = {0.f, -1.f};
 
     while (window.isOpen())
@@ -441,20 +372,15 @@ int runGame(sf::RenderWindow &window)
 
         shootTimer += deltaTime;
 
-        // Обновление направления пули по A/W/D
-        // Выстрел
         if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && shootTimer >= shootCooldown)
         {
-            // Координаты мыши в момент клика
             sf::Vector2i mousePos = sf::Mouse::getPosition(window);
             sf::Vector2f worldMousePos = window.mapPixelToCoords(mousePos);
 
-            // Вектор направления
             sf::Vector2f dir = {
                 worldMousePos.x - herroX,
                 worldMousePos.y - herroY};
 
-            // Нормализация
             float len = std::sqrt(dir.x * dir.x + dir.y * dir.y);
             if (len != 0.f)
             {
@@ -464,12 +390,10 @@ int runGame(sf::RenderWindow &window)
 
             dir = snapDirection(dir);
 
-            // Создание пули
             bullets.push_back(createBullet(herroX, herroY, dir));
             shootTimer = 0.f;
         }
 
-        // Обновление пуль
         updateBullets(bullets, deltaTime);
 
         if (herroY + heroHeight / 2.f >= WINDOW_HEIGHT)
@@ -487,7 +411,6 @@ int runGame(sf::RenderWindow &window)
         window.clear();
         window.draw(sBackground);
 
-        // обрезание нижней платформы
         sBottomPlat.setTextureRect(sf::IntRect(
             0, 0,
             ground.getSize().x,
@@ -502,7 +425,6 @@ int runGame(sf::RenderWindow &window)
         }
 
         drawBullets(window, bullets);
-        // window.draw(sGun);
         window.draw(sPers);
         window.draw(scoreText);
 
