@@ -1,3 +1,4 @@
+
 /*
 1.  с другой стороны
 2. вверх
@@ -24,6 +25,61 @@ struct Bullet
     float speed;      // скорость пули
     sf::Vector2f dir; // направление движения
 };
+
+sf::Text createScoreText(const sf::Font &font, unsigned windowWidth)
+{
+    sf::Text scoreText;
+    scoreText.setFont(font);
+    scoreText.setCharacterSize(25);
+    scoreText.setFillColor(sf::Color(255, 165, 0));
+    scoreText.setStyle(sf::Text::Bold);
+    scoreText.setPosition(windowWidth - 200.f, 20.f);
+    return scoreText;
+}
+
+void addScore(float &score, float amount)
+{
+    score += amount;
+}
+
+void updateScoreText(sf::Text &scoreText, float score)
+{
+    scoreText.setString("Score: " + std::to_string(int(score)));
+}
+
+sf::Vector2f snapDirection(sf::Vector2f dir)
+{
+    // Нормализуем вектор
+    float len = std::sqrt(dir.x * dir.x + dir.y * dir.y);
+    if (len != 0.f)
+    {
+        dir.x /= len;
+        dir.y /= len;
+    }
+
+    // Фиксированные направления (x, y)
+    std::vector<sf::Vector2f> fixedDirs = {
+        {0.f, -1.f},        // вверх (90°)
+        {-0.707f, -0.707f}, // вверх-влево (135°)
+        {0.707f, -0.707f},  // вверх-вправо (45°)
+        {-1.f, 0.f},        // влево (180°)
+        {1.f, 0.f}          // вправо (0°)
+    };
+
+    // Выбираем ближайшее направление
+    sf::Vector2f bestDir = fixedDirs[0];
+    float maxDot = dir.x * bestDir.x + dir.y * bestDir.y; // косинус угла
+    for (auto &d : fixedDirs)
+    {
+        float dot = dir.x * d.x + dir.y * d.y;
+        if (dot > maxDot)
+        {
+            maxDot = dot;
+            bestDir = d;
+        }
+    }
+    return bestDir;
+}
 
 void updateAimLine(sf::VertexArray &aimLine,
                    float herroX, float herroY, float heroHeight,
@@ -182,28 +238,36 @@ bool isOnPlatform(
 
 void moveHero(float &herroX, float &dy, bool onPlatform,
               float deltaTime, sf::Sprite &sPers,
-              float moveSpeed, float jumpSpeed)
+              float moveSpeed, float jumpSpeed,
+              unsigned windowWidth)
 {
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::D))
     {
-        sPers.setScale(-1.f, 1.f); // поворот вправо
+        sPers.setScale(-1.f, 1.f);
         herroX += moveSpeed * deltaTime;
     }
 
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::A))
     {
-        sPers.setScale(1.f, 1.f); // поворот влево
+        sPers.setScale(1.f, 1.f);
         herroX -= moveSpeed * deltaTime;
     }
 
+    // Прыжок
     if ((sf::Keyboard::isKeyPressed(sf::Keyboard::Up) ||
          sf::Keyboard::isKeyPressed(sf::Keyboard::W)) &&
         onPlatform)
     {
         dy = -jumpSpeed;
     }
+
+    // Телепортирование
+    if (herroX < 0)
+        herroX = windowWidth;
+    else if (herroX > windowWidth)
+        herroX = 0;
 
     sPers.setPosition(herroX, sPers.getPosition().y);
 }
@@ -231,7 +295,7 @@ int runGame(sf::RenderWindow &window)
     unsigned WINDOW_WIDTH = window.getSize().x;
     unsigned WINDOW_HEIGHT = window.getSize().y;
 
-    constexpr float MOVE_SPEED = 400.f;
+    constexpr float MOVE_SPEED = 500.f;
     constexpr float JUMP_SPEED = 1200.f;
     constexpr int PLATFORM_COUNT = 5;
     constexpr float GRAVITY = 1000.f;
@@ -249,6 +313,14 @@ int runGame(sf::RenderWindow &window)
         return -1;
     }
 
+    float score = 0.f;
+    sf::Text scoreText = createScoreText(font, WINDOW_WIDTH);
+
+    sf::Texture heroStraight, heroCorner, heroUp;
+    heroStraight.loadFromFile("C:/CppCourse/game/game/images/hero_fire_straight.png");
+    heroCorner.loadFromFile("C:/CppCourse/game/game/images/hero_fire_corner.png");
+    heroUp.loadFromFile("C:/CppCourse/game/game/images/hero_fire_up.png");
+
     sf::Texture background, ground, platform, hero;
 
     background.loadFromFile("C:/CppCourse/game/game/images/background.png");
@@ -257,6 +329,13 @@ int runGame(sf::RenderWindow &window)
     hero.loadFromFile("C:/CppCourse/game/game/images/hero.png");
 
     sf::Sprite sBackground(background), sPlat(platform), sPers(hero);
+
+    sf::Texture gunTexture;
+    if (!gunTexture.loadFromFile("C:/CppCourse/game/game/images/gun.png"))
+    {
+        std::cerr << "Can't load gun texture!" << std::endl;
+        return -1;
+    }
 
     sf::VertexArray aimLine(sf::Lines, 2);
     aimLine[0].color = sf::Color::Black;
@@ -284,6 +363,7 @@ int runGame(sf::RenderWindow &window)
 
     float herroX = WINDOW_WIDTH / 2.f;
     float herroY = sBottomPlat.getPosition().y - heroHeight / 2.f;
+    float maxHeightReached = herroY;
 
     float bottomPlatHeight = sBottomPlat.getGlobalBounds().height;
 
@@ -335,7 +415,7 @@ int runGame(sf::RenderWindow &window)
             onPlatform = true;
         }
 
-        moveHero(herroX, dy, onPlatform, deltaTime, sPers, MOVE_SPEED, JUMP_SPEED);
+        moveHero(herroX, dy, onPlatform, deltaTime, sPers, MOVE_SPEED, JUMP_SPEED, WINDOW_WIDTH);
 
         if (!onPlatform)
         {
@@ -343,9 +423,11 @@ int runGame(sf::RenderWindow &window)
         }
 
         herroY += dy * deltaTime;
+
         if (dy < 0 && herroY < cameraFollowHeight)
         {
             float cameraShift = -dy * deltaTime;
+            addScore(score, cameraShift * 0.05f);
             herroY = cameraFollowHeight;
             bottomOffset += cameraShift;
             if (bottomOffset > bottomHeight)
@@ -380,8 +462,10 @@ int runGame(sf::RenderWindow &window)
                 dir.y /= len;
             }
 
+            dir = snapDirection(dir);
+
             // Создание пули
-            bullets.push_back(createBullet(herroX, herroY - heroHeight / 2.f, dir));
+            bullets.push_back(createBullet(herroX, herroY, dir));
             shootTimer = 0.f;
         }
 
@@ -398,7 +482,8 @@ int runGame(sf::RenderWindow &window)
         }
 
         sPers.setPosition(herroX, herroY);
-        updateAimLine(aimLine, herroX, herroY, heroHeight, window);
+
+        updateScoreText(scoreText, score);
         window.clear();
         window.draw(sBackground);
 
@@ -417,8 +502,10 @@ int runGame(sf::RenderWindow &window)
         }
 
         drawBullets(window, bullets);
-        window.draw(aimLine);
+        // window.draw(sGun);
         window.draw(sPers);
+        window.draw(scoreText);
+
         window.display();
     }
 

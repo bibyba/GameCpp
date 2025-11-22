@@ -4,8 +4,28 @@
 #include <limits>
 #include "game.h"
 
+sf::Text createTitle(const sf::Font &font, const sf::RenderWindow &window)
+{
+    sf::Text title;
+    title.setFont(font);
+    title.setString("Void Jump");
+    title.setCharacterSize(110); // крупный шрифт для заголовка
+    title.setStyle(sf::Text::Bold);
+    title.setFillColor(sf::Color(255, 165, 0));
+    title.setOutlineColor(sf::Color::Black);
+    title.setOutlineThickness(3.f);
+
+    sf::FloatRect bounds = title.getLocalBounds();
+    title.setOrigin(bounds.left + bounds.width / 2.f, bounds.top + bounds.height / 2.f);
+    title.setPosition(window.getSize().x / 2.f, window.getSize().y / 4.f); // сверху, выше меню
+
+    return title;
+}
+
 int runMenu(sf::RenderWindow &window, const sf::Font &font)
 {
+
+    sf::Text title = createTitle(font, window);
     std::vector<std::string> items = {
         "Play",
         "Settings",
@@ -89,6 +109,7 @@ int runMenu(sf::RenderWindow &window, const sf::Font &font)
         if (backgroundTexture.getSize().x > 0 && backgroundTexture.getSize().y > 0)
             window.draw(background); // рисуем фон
 
+        window.draw(title);
         for (auto &t : menuText)
             window.draw(t); // рисуем текст меню
 
