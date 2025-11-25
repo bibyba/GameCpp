@@ -4,13 +4,14 @@
 #include <limits>
 #include <cmath>
 #include "game.h"
+#include "GameResources.h"
 
 struct point
 {
     float x, y;
 };
 
-struct Bullet
+struct bullet
 {
     sf::CircleShape shape;
     float speed;
@@ -38,9 +39,9 @@ void updateScoreText(sf::Text &scoreText, float score)
     scoreText.setString("Score: " + std::to_string(int(score)));
 }
 
-Bullet createBullet(float heroX, float heroY, sf::Vector2f direction)
+bullet createBullet(float heroX, float heroY, sf::Vector2f direction)
 {
-    Bullet b;
+    bullet b;
     b.shape = sf::CircleShape(10.f);
     b.shape.setFillColor(sf::Color::Black);
     b.shape.setOrigin(10.f, 10.f);
@@ -50,7 +51,7 @@ Bullet createBullet(float heroX, float heroY, sf::Vector2f direction)
     return b;
 }
 
-void updateBullets(std::vector<Bullet> &bullets, float deltaTime)
+void updateBullets(std::vector<bullet> &bullets, float deltaTime)
 {
     for (size_t i = 0; i < bullets.size();)
     {
@@ -95,7 +96,7 @@ sf::Vector2f snapDirection(sf::Vector2f dir)
     return bestDir;
 }
 
-void drawBullets(sf::RenderWindow &window, const std::vector<Bullet> &bullets)
+void drawBullets(sf::RenderWindow &window, const std::vector<bullet> &bullets)
 {
     for (const auto &b : bullets)
         window.draw(b.shape);
@@ -264,35 +265,29 @@ int runGame(sf::RenderWindow &window)
     float bottomPlatHeight = 0.f;
 
     float score = 0.f;
-    sf::Font font;
-    if (!font.loadFromFile("C:/CppCourse/game/game/fonts/RobotoMono-VariableFont_wght.ttf"))
-    {
-        std::cerr << "cant load font!" << std::endl;
+
+    GameResources res;
+    if (!res.loadAll())
         return -1;
-    }
-    sf::Text scoreText = createScoreText(font, WINDOW_WIDTH);
-    sf::Text gameOverText = createGameOverText(font, WINDOW_WIDTH, WINDOW_HEIGHT);
 
-    sf::Texture background, ground, platform, hero;
-    background.loadFromFile("C:/CppCourse/game/game/images/background.png");
-    ground.loadFromFile("C:/CppCourse/game/game/images/ground.png");
-    platform.loadFromFile("C:/CppCourse/game/game/images/platform.png");
-    hero.loadFromFile("C:/CppCourse/game/game/images/hero.png");
+    sf::Text scoreText = createScoreText(res.font, WINDOW_WIDTH);
+    sf::Text gameOverText = createGameOverText(res.font, WINDOW_WIDTH, WINDOW_HEIGHT);
 
-    sf::Sprite sBackground(background);
-    sf::Sprite sPlat(platform);
-    sf::Sprite sPers(hero);
+    sf::Sprite sBackground(res.background);
+    sf::Sprite sPlat(res.platform);
+    sf::Sprite sPers(res.hero);
+    sf::Texture &groundTex = res.ground;
 
     sBackground.setScale(
-        float(WINDOW_WIDTH) / background.getSize().x,
-        float(WINDOW_HEIGHT) / background.getSize().y);
+        float(WINDOW_WIDTH) / res.background.getSize().x,
+        float(WINDOW_HEIGHT) / res.background.getSize().y);
 
     platWidth = sPlat.getGlobalBounds().width;
     platHeight = sPlat.getGlobalBounds().height;
 
     createPlatforms(plat, PLATFORM_COUNT, WINDOW_WIDTH, WINDOW_HEIGHT, platWidth, platHeight);
 
-    sf::Sprite sBottomPlat = createBottomPlatform(ground, WINDOW_WIDTH, WINDOW_HEIGHT, bottomHeight);
+    sf::Sprite sBottomPlat = createBottomPlatform(groundTex, WINDOW_WIDTH, WINDOW_HEIGHT, bottomHeight);
     bottomPlatHeight = sBottomPlat.getGlobalBounds().height;
 
     heroWidth = sPers.getGlobalBounds().width;
@@ -302,7 +297,7 @@ int runGame(sf::RenderWindow &window)
 
     sf::Clock clock;
 
-    std::vector<Bullet> bullets;
+    std::vector<bullet> bullets;
     float shootCooldown = 0.2f;
     float shootTimer = 0.f;
     sf::Vector2f bulletDir = {0.f, -1.f};
@@ -413,9 +408,9 @@ int runGame(sf::RenderWindow &window)
 
         sBottomPlat.setTextureRect(sf::IntRect(
             0, 0,
-            ground.getSize().x,
-            ground.getSize().y - int(bottomOffset)));
-        sBottomPlat.setPosition(0, WINDOW_HEIGHT - ground.getSize().y + bottomOffset);
+            groundTex.getSize().x,
+            groundTex.getSize().y - int(bottomOffset)));
+        sBottomPlat.setPosition(0, WINDOW_HEIGHT - groundTex.getSize().y + bottomOffset);
         window.draw(sBottomPlat);
 
         for (int i = 0; i < PLATFORM_COUNT; i++)
