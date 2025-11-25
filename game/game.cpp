@@ -5,6 +5,7 @@
 #include <cmath>
 #include "game.h"
 #include "GameResources.h"
+#include "Constants.h"
 
 struct point
 {
@@ -18,21 +19,18 @@ struct bullet
     sf::Vector2f dir;
 };
 
-sf::Text createScoreText(const sf::Font &font, unsigned windowWidth)
+sf::Text createScoreText(const sf::Font &font, int windowWidth)
 {
     sf::Text scoreText;
     scoreText.setFont(font);
-    scoreText.setCharacterSize(25);
-    scoreText.setFillColor(sf::Color(255, 165, 0));
+    scoreText.setCharacterSize(SCORE_TEXT_SIZE);
+    scoreText.setFillColor(SCORE_TEXT_COLOR);
     scoreText.setStyle(sf::Text::Bold);
-    scoreText.setPosition(windowWidth - 200.f, 20.f);
+    scoreText.setPosition(windowWidth - SCORE_TEXT_OFFSET_X, SCORE_TEXT_OFFSET_Y);
     return scoreText;
 }
 
-void addScore(float &score, float amount)
-{
-    score += amount;
-}
+void addScore(float &score, float amount) { score += amount; }
 
 void updateScoreText(sf::Text &scoreText, float score)
 {
@@ -42,16 +40,16 @@ void updateScoreText(sf::Text &scoreText, float score)
 bullet createBullet(float heroX, float heroY, sf::Vector2f direction)
 {
     bullet b;
-    b.shape = sf::CircleShape(10.f);
+    b.shape = sf::CircleShape(BULLET_RADIUS);
     b.shape.setFillColor(sf::Color::Black);
-    b.shape.setOrigin(10.f, 10.f);
+    b.shape.setOrigin(BULLET_RADIUS, BULLET_RADIUS);
     b.shape.setPosition(heroX, heroY);
-    b.speed = 3000.f;
+    b.speed = BULLET_SPEED;
     b.dir = direction;
     return b;
 }
 
-void updateBullets(std::vector<bullet> &bullets, float deltaTime)
+void updateBullets(std::vector<bullet> &bullets, float deltaTime, int windowWidth, int windowHeight)
 {
     for (size_t i = 0; i < bullets.size();)
     {
@@ -59,7 +57,7 @@ void updateBullets(std::vector<bullet> &bullets, float deltaTime)
                               bullets[i].dir.y * bullets[i].speed * deltaTime);
 
         sf::Vector2f pos = bullets[i].shape.getPosition();
-        if (pos.y < 0 || pos.y > 1080 || pos.x < 0 || pos.x > 1920)
+        if (pos.y < 0 || pos.y > windowHeight || pos.x < 0 || pos.x > windowWidth)
             bullets.erase(bullets.begin() + i);
         else
             ++i;
@@ -75,16 +73,9 @@ sf::Vector2f snapDirection(sf::Vector2f dir)
         dir.y /= len;
     }
 
-    std::vector<sf::Vector2f> fixedDirs = {
-        {0.f, -1.f},
-        {-0.707f, -0.707f},
-        {0.707f, -0.707f},
-        {-1.f, 0.f},
-        {1.f, 0.f}};
-
-    sf::Vector2f bestDir = fixedDirs[0];
+    sf::Vector2f bestDir = FIXED_DIRECTIONS[0];
     float maxDot = dir.x * bestDir.x + dir.y * bestDir.y;
-    for (auto &d : fixedDirs)
+    for (auto &d : FIXED_DIRECTIONS)
     {
         float dot = dir.x * d.x + dir.y * d.y;
         if (dot > maxDot)
@@ -102,21 +93,17 @@ void drawBullets(sf::RenderWindow &window, const std::vector<bullet> &bullets)
         window.draw(b.shape);
 }
 
-void createPlatforms(point plat[], int count,
-                     unsigned windowWidth, unsigned windowHeight,
+void createPlatforms(point plat[], int windowWidth, int windowHeight,
                      float platWidth, float platHeight)
 {
-    int minGap = 100;
-    int maxGap = 180;
+    int firstPlatformY = windowHeight - PLATFORM_START_OFFSET_Y;
 
-    int firstPlatformY = windowHeight - 200;
-
-    for (int i = 0; i < count; i++)
+    for (int i = 0; i < PLATFORM_COUNT; i++)
     {
         plat[i].x = std::rand() % static_cast<int>(windowWidth - platWidth);
         plat[i].y = firstPlatformY;
 
-        int gap = minGap + std::rand() % (maxGap - minGap + 1);
+        int gap = PLATFORM_MIN_GAP + std::rand() % (PLATFORM_MAX_GAP - PLATFORM_MIN_GAP + 1);
         firstPlatformY -= gap;
 
         if (firstPlatformY < 0)
@@ -124,12 +111,11 @@ void createPlatforms(point plat[], int count,
     }
 }
 
-void updatePlatforms(point plat[], int count,
-                     float platWidth, float platHeight,
-                     unsigned windowWidth, unsigned windowHeight,
+void updatePlatforms(point plat[], float platWidth, float platHeight,
+                     int windowWidth, int windowHeight,
                      float cameraShift)
 {
-    for (int i = 0; i < count; i++)
+    for (int i = 0; i < PLATFORM_COUNT; i++)
     {
         plat[i].y += cameraShift;
 
@@ -142,7 +128,7 @@ void updatePlatforms(point plat[], int count,
 }
 
 sf::Sprite createBottomPlatform(const sf::Texture &ground,
-                                unsigned windowWidth, unsigned windowHeight,
+                                int windowWidth, int windowHeight,
                                 float &bottomHeight)
 {
     sf::Sprite sBottomPlat(ground);
@@ -158,20 +144,15 @@ sf::Sprite createBottomPlatform(const sf::Texture &ground,
     return sBottomPlat;
 }
 
-bool isOnPlatform(
-    float herroX, float herroY,
-    float heroWidth, float heroHeight,
-    float platX, float platY,
-    float platWidth, float platHeight,
-    float dy, float deltaTime)
+bool isOnPlatform(float herroX, float herroY, float heroWidth, float heroHeight,
+                  float platX, float platY, float platWidth, float platHeight,
+                  float dy, float deltaTime)
 {
-    const float EPS = 5.f;
+    float trim = heroWidth * HERO_COLLISION_TRIM;
 
-    float trim = heroWidth * 0.2f;
-
-    float heroLeft = herroX - heroWidth / 2.f + trim;
-    float heroRight = herroX + heroWidth / 2.f - trim;
-    float heroBottom = herroY + heroHeight / 2.f;
+    float heroLeft = herroX - heroWidth * HERO_ORIGIN_SCALE + trim;
+    float heroRight = herroX + heroWidth * HERO_ORIGIN_SCALE - trim;
+    float heroBottom = herroY + heroHeight * HERO_ORIGIN_SCALE;
 
     float nextHeroBottom = heroBottom + dy * deltaTime;
 
@@ -180,36 +161,35 @@ bool isOnPlatform(
     float platTop = platY;
 
     return (dy > 0 &&
-            heroBottom <= platTop + EPS &&
-            nextHeroBottom >= platTop - EPS &&
+            heroBottom <= platTop + EPSILON &&
+            nextHeroBottom >= platTop - EPSILON &&
             heroRight > platLeft &&
             heroLeft < platRight);
 }
 
 void moveHero(float &herroX, float &dy, bool onPlatform,
               float deltaTime, sf::Sprite &sPers,
-              float moveSpeed, float jumpSpeed,
-              unsigned windowWidth)
+              int windowWidth)
 {
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::D))
     {
         sPers.setScale(-1.f, 1.f);
-        herroX += moveSpeed * deltaTime;
+        herroX += HERO_MOVE_SPEED * deltaTime;
     }
 
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::A))
     {
         sPers.setScale(1.f, 1.f);
-        herroX -= moveSpeed * deltaTime;
+        herroX -= HERO_MOVE_SPEED * deltaTime;
     }
 
     if ((sf::Keyboard::isKeyPressed(sf::Keyboard::Up) ||
          sf::Keyboard::isKeyPressed(sf::Keyboard::W)) &&
         onPlatform)
     {
-        dy = -jumpSpeed;
+        dy = -HERO_JUMP_SPEED;
     }
 
     if (herroX < 0)
@@ -221,50 +201,41 @@ void moveHero(float &herroX, float &dy, bool onPlatform,
 }
 
 sf::Text createGameOverText(const sf::Font &font,
-                            unsigned windowWidth, unsigned windowHeight)
+                            int windowWidth, int windowHeight)
 {
     sf::Text text;
     text.setFont(font);
     text.setString("GAME OVER");
-    text.setCharacterSize(60);
-    text.setFillColor(sf::Color::Red);
+    text.setCharacterSize(GAME_OVER_TEXT_SIZE);
+    text.setFillColor(GAME_OVER_TEXT_COLOR);
     text.setStyle(sf::Text::Bold);
 
     sf::FloatRect bounds = text.getLocalBounds();
-    text.setOrigin(bounds.left + bounds.width / 2.f,
-                   bounds.top + bounds.height / 2.f);
-    text.setPosition(windowWidth / 2.f, windowHeight / 2.f);
+    text.setOrigin(bounds.left + bounds.width * HERO_ORIGIN_SCALE,
+                   bounds.top + bounds.height * HERO_ORIGIN_SCALE);
+    text.setPosition(windowWidth * HERO_ORIGIN_SCALE, windowHeight * HERO_ORIGIN_SCALE);
 
     return text;
 }
 
+// ===================== Главная функция =====================
 int runGame(sf::RenderWindow &window)
 {
-    const unsigned WINDOW_WIDTH = window.getSize().x;
-    const unsigned WINDOW_HEIGHT = window.getSize().y;
+    const int WINDOW_WIDTH = window.getSize().x;
+    const int WINDOW_HEIGHT = window.getSize().y;
 
-    constexpr float MOVE_SPEED = 500.f;
-    constexpr float JUMP_SPEED = 1200.f;
-    constexpr int PLATFORM_COUNT = 5;
-    constexpr float GRAVITY = 1000.f;
+    float cameraFollowHeight = WINDOW_HEIGHT * CAMERA_FOLLOW_RATIO;
+    float bottomOffset = INITIAL_BOTTOM_OFFSET;
 
-    float cameraFollowHeight = WINDOW_HEIGHT / 4;
-    float bottomOffset = 0.f;
+    float herroX = WINDOW_WIDTH * HERO_ORIGIN_SCALE;
 
-    float herroX = WINDOW_WIDTH / 2.f;
-    float herroY = 0.f;
-    float dy = 0.f;
-    float heroWidth = 0.f;
-    float heroHeight = 0.f;
-    float maxHeightReached = 0.f;
+    float herroY{}, dy{}, heroWidth{}, heroHeight{};
+
+    float platWidth{}, platHeight{}, bottomHeight{}, bottomPlatHeight{};
+
+    float shootTimer{}, score{};
 
     point plat[PLATFORM_COUNT];
-    float platWidth = 0.f;
-    float platHeight = 0.f;
-    float bottomHeight = 0.f;
-    float bottomPlatHeight = 0.f;
-
-    float score = 0.f;
 
     GameResources res;
     if (!res.loadAll())
@@ -279,28 +250,24 @@ int runGame(sf::RenderWindow &window)
     sf::Texture &groundTex = res.ground;
 
     sBackground.setScale(
-        float(WINDOW_WIDTH) / res.background.getSize().x,
-        float(WINDOW_HEIGHT) / res.background.getSize().y);
+        static_cast<float>(WINDOW_WIDTH) / res.background.getSize().x,
+        static_cast<float>(WINDOW_HEIGHT) / res.background.getSize().y);
 
     platWidth = sPlat.getGlobalBounds().width;
     platHeight = sPlat.getGlobalBounds().height;
 
-    createPlatforms(plat, PLATFORM_COUNT, WINDOW_WIDTH, WINDOW_HEIGHT, platWidth, platHeight);
+    createPlatforms(plat, WINDOW_WIDTH, WINDOW_HEIGHT, platWidth, platHeight);
 
     sf::Sprite sBottomPlat = createBottomPlatform(groundTex, WINDOW_WIDTH, WINDOW_HEIGHT, bottomHeight);
     bottomPlatHeight = sBottomPlat.getGlobalBounds().height;
 
     heroWidth = sPers.getGlobalBounds().width;
     heroHeight = sPers.getGlobalBounds().height;
-    sPers.setOrigin(heroWidth / 2.f, heroHeight / 2.f);
-    herroY = sBottomPlat.getPosition().y - heroHeight / 2.f;
+    sPers.setOrigin(heroWidth * HERO_ORIGIN_SCALE, heroHeight * HERO_ORIGIN_SCALE);
+    herroY = sBottomPlat.getPosition().y - heroHeight * HERO_ORIGIN_SCALE;
 
     sf::Clock clock;
-
     std::vector<bullet> bullets;
-    float shootCooldown = 0.2f;
-    float shootTimer = 0.f;
-    sf::Vector2f bulletDir = {0.f, -1.f};
 
     while (window.isOpen())
     {
@@ -317,36 +284,32 @@ int runGame(sf::RenderWindow &window)
 
         for (int i = 0; i < PLATFORM_COUNT; i++)
         {
-            if (isOnPlatform(herroX, herroY,
-                             heroWidth, heroHeight,
+            if (isOnPlatform(herroX, herroY, heroWidth, heroHeight,
                              plat[i].x, plat[i].y,
                              platWidth, platHeight, dy, deltaTime))
             {
-                dy = 0;
-                herroY = plat[i].y - heroHeight / 2.f;
+                dy = 0.f;
+                herroY = plat[i].y - heroHeight * HERO_ORIGIN_SCALE;
                 onPlatform = true;
             }
         }
 
         float bottomPlatTop = WINDOW_HEIGHT - bottomHeight + bottomOffset;
 
-        if (isOnPlatform(herroX, herroY,
-                         heroWidth, heroHeight,
+        if (isOnPlatform(herroX, herroY, heroWidth, heroHeight,
                          0.f, bottomPlatTop,
-                         float(WINDOW_WIDTH), bottomPlatHeight, dy, deltaTime) &&
+                         static_cast<float>(WINDOW_WIDTH), bottomPlatHeight, dy, deltaTime) &&
             bottomPlatTop < WINDOW_HEIGHT)
         {
-            dy = 0;
-            herroY = bottomPlatTop - heroHeight / 2.f;
+            dy = 0.f;
+            herroY = bottomPlatTop - heroHeight * HERO_ORIGIN_SCALE;
             onPlatform = true;
         }
 
-        moveHero(herroX, dy, onPlatform, deltaTime, sPers, MOVE_SPEED, JUMP_SPEED, WINDOW_WIDTH);
+        moveHero(herroX, dy, onPlatform, deltaTime, sPers, WINDOW_WIDTH);
 
         if (!onPlatform)
-        {
             dy += GRAVITY * deltaTime;
-        }
 
         herroY += dy * deltaTime;
 
@@ -359,22 +322,18 @@ int runGame(sf::RenderWindow &window)
             if (bottomOffset > bottomHeight)
                 bottomOffset = bottomHeight;
 
-            updatePlatforms(plat, PLATFORM_COUNT,
-                            platWidth, platHeight,
-                            WINDOW_WIDTH, WINDOW_HEIGHT,
-                            cameraShift);
+            updatePlatforms(plat, platWidth, platHeight, WINDOW_WIDTH, WINDOW_HEIGHT, cameraShift);
         }
 
         shootTimer += deltaTime;
 
-        if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && shootTimer >= shootCooldown)
+        if (sf::Mouse::isButtonPressed(sf::Mouse::Left) && shootTimer >= BULLET_SHOOT_COOLDOWN)
         {
             sf::Vector2i mousePos = sf::Mouse::getPosition(window);
             sf::Vector2f worldMousePos = window.mapPixelToCoords(mousePos);
 
-            sf::Vector2f dir = {
-                worldMousePos.x - herroX,
-                worldMousePos.y - herroY};
+            sf::Vector2f dir = {worldMousePos.x - herroX,
+                                worldMousePos.y - herroY};
 
             float len = std::sqrt(dir.x * dir.x + dir.y * dir.y);
             if (len != 0.f)
@@ -389,9 +348,9 @@ int runGame(sf::RenderWindow &window)
             shootTimer = 0.f;
         }
 
-        updateBullets(bullets, deltaTime);
+        updateBullets(bullets, deltaTime, WINDOW_WIDTH, WINDOW_HEIGHT);
 
-        if (herroY + heroHeight / 2.f >= WINDOW_HEIGHT)
+        if (herroY + heroHeight * HERO_ORIGIN_SCALE >= WINDOW_HEIGHT)
         {
             window.clear();
             window.draw(gameOverText);
@@ -409,13 +368,13 @@ int runGame(sf::RenderWindow &window)
         sBottomPlat.setTextureRect(sf::IntRect(
             0, 0,
             groundTex.getSize().x,
-            groundTex.getSize().y - int(bottomOffset)));
+            groundTex.getSize().y - static_cast<int>(bottomOffset)));
         sBottomPlat.setPosition(0, WINDOW_HEIGHT - groundTex.getSize().y + bottomOffset);
         window.draw(sBottomPlat);
 
         for (int i = 0; i < PLATFORM_COUNT; i++)
         {
-            sPlat.setPosition(float(plat[i].x), float(plat[i].y));
+            sPlat.setPosition(plat[i].x, plat[i].y);
             window.draw(sPlat);
         }
 

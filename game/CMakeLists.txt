@@ -1,7 +1,6 @@
 add_executable(game
     menu.cpp
     game.cpp
-    GameResources.h
     GameResources.cpp 
 )
 
