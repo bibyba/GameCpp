@@ -1,0 +1,22 @@
+#ifndef HERO_H
+#define HERO_H
+
+#include <SFML/Graphics.hpp>
+
+class Hero
+{
+public:
+    sf::Sprite sprite;
+    float x = 0, y = 0;
+    float w = 0, h = 0;
+    float vSpeed = 0.f;
+
+    void init(const sf::Sprite &spr, int windowWidth, float bottomY);
+    bool landing(float platX, float platY, float platW, float platH, float dt);
+    void jump();
+    void move(float dt, int windowWidth);
+    void applyGravity(float dt);
+    void draw(sf::RenderWindow &win);
+};
+
+#endif

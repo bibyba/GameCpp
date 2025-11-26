@@ -1,7 +1,8 @@
 add_executable(game
-    menu.cpp
-    game.cpp
+    Menu.cpp
+    Game.cpp
     GameResources.cpp 
+    Hero.cpp
 )
 
 target_link_libraries(game PRIVATE common_lib)

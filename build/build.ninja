@@ -72,21 +72,27 @@ build rebuild_cache: phony CMakeFiles/rebuild_cache.util
 
 build cmake_object_order_depends_target_game: phony || .
 
-build game/CMakeFiles/game.dir/menu.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/menu.cpp || cmake_object_order_depends_target_game
+build game/CMakeFiles/game.dir/Menu.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Menu.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\menu.cpp.obj.d
+  DEP_FILE = game\CMakeFiles\game.dir\Menu.cpp.obj.d
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
-build game/CMakeFiles/game.dir/game.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/game.cpp || cmake_object_order_depends_target_game
+build game/CMakeFiles/game.dir/Game.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Game.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\game.cpp.obj.d
+  DEP_FILE = game\CMakeFiles\game.dir\Game.cpp.obj.d
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
 build game/CMakeFiles/game.dir/GameResources.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/GameResources.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
   DEP_FILE = game\CMakeFiles\game.dir\GameResources.cpp.obj.d
+  OBJECT_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+
+build game/CMakeFiles/game.dir/Hero.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Hero.cpp || cmake_object_order_depends_target_game
+  DEFINES = -DSFML_STATIC
+  DEP_FILE = game\CMakeFiles\game.dir\Hero.cpp.obj.d
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
@@ -98,7 +104,7 @@ build game/CMakeFiles/game.dir/GameResources.cpp.obj: CXX_COMPILER__game_unscann
 #############################################
 # Link the executable game\game.exe
 
-build game/game.exe: CXX_EXECUTABLE_LINKER__game_ game/CMakeFiles/game.dir/menu.cpp.obj game/CMakeFiles/game.dir/game.cpp.obj game/CMakeFiles/game.dir/GameResources.cpp.obj
+build game/game.exe: CXX_EXECUTABLE_LINKER__game_ game/CMakeFiles/game.dir/Menu.cpp.obj game/CMakeFiles/game.dir/Game.cpp.obj game/CMakeFiles/game.dir/GameResources.cpp.obj game/CMakeFiles/game.dir/Hero.cpp.obj
   LINK_LIBRARIES = -lsfml-graphics-s  -lsfml-window-s  -lsfml-system-s  -lfreetype  -ljpeg  -lopengl32  -lgdi32  -lwinmm  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
   OBJECT_DIR = game\CMakeFiles\game.dir
   POST_BUILD = cd .
