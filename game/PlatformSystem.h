@@ -13,6 +13,6 @@ public:
     const std::vector<Platform> &getAll() const { return plats; }
     std::vector<Platform> &getAll() { return plats; }
 
-    void create(const sf::Sprite &proto, int W, int H);
-    void update(float shift, int W, int H);
+    void create(const sf::Sprite &proto, const sf::Sprite &movingProto, int W, int H);
+    void update(float shift, int W, int H, float dt);
 };

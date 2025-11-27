@@ -32,6 +32,7 @@ int runGame(sf::RenderWindow &window)
                          float(H) / resources.background.getSize().y);
 
     sf::Sprite sPlat(resources.platform);
+    sf::Sprite sMovingPlat(resources.movingPlatform);
 
     sf::Sprite sBottom(resources.ground);
     sBottom.setScale(float(W) / resources.ground.getSize().x, 1.f);
@@ -42,7 +43,7 @@ int runGame(sf::RenderWindow &window)
     hero.init(sf::Sprite(resources.hero), W, bottomBaseY);
 
     PlatformSystem platformSystem;
-    platformSystem.create(sPlat, W, H);
+    platformSystem.create(sPlat, sMovingPlat, W, H);
 
     auto &plats = platformSystem.getAll();
 
@@ -62,6 +63,7 @@ int runGame(sf::RenderWindow &window)
                 return 0;
 
         bool onPlat = false;
+        float platformDX = 0.f;
 
         for (Platform &p : plats)
         {
@@ -71,7 +73,18 @@ int runGame(sf::RenderWindow &window)
                 hero.y = p.y - hero.h * 0.5f;
                 hero.sprite.setPosition(hero.x, hero.y);
                 onPlat = true;
+
+                if (p.moving)
+                {
+                    platformDX = p.dxFrame; // используем смещение за кадр
+                }
             }
+        }
+
+        if (onPlat)
+        {
+            hero.x += platformDX; // теперь полностью синхронизировано с платформой
+            hero.sprite.setPosition(hero.x, hero.y);
         }
 
         float bottomY = bottomBaseY + bottomOffset;
@@ -96,9 +109,10 @@ int runGame(sf::RenderWindow &window)
         if (!onPlat)
             hero.applyGravity(dt);
 
+        float shift = 0.f;
         if (hero.vSpeed < 0 && hero.y < cameraFollowY)
         {
-            float shift = -hero.vSpeed * dt;
+            shift = -hero.vSpeed * dt;
             score.add(shift * 0.05f);
 
             hero.y = cameraFollowY;
@@ -107,9 +121,10 @@ int runGame(sf::RenderWindow &window)
             bottomOffset += shift;
             if (bottomOffset > bottomHeight)
                 bottomOffset = bottomHeight;
-
-            platformSystem.update(shift, W, H);
         }
+
+        // обновляем платформы каждый кадр
+        platformSystem.update(shift, W, H, dt);
 
         shootTimer += dt;
         if (sf::Mouse::isButtonPressed(sf::Mouse::Left) &&

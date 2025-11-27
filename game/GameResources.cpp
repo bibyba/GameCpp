@@ -12,6 +12,8 @@ bool GameResources::loadAll()
         return false;
     if (!hero.loadFromFile(pathHero))
         return false;
+    if (!movingPlatform.loadFromFile(pathMovingPlatform))
+        return false;
 
     return true;
 }
