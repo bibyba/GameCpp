@@ -1,6 +1,7 @@
 #include "PlatformSystem.h"
 #include "Constants.h"
 #include <cstdlib>
+#include <iostream>
 
 void PlatformSystem::create(const sf::Sprite &proto, const sf::Sprite &movingProto, int W, int H)
 {
@@ -25,7 +26,7 @@ void PlatformSystem::create(const sf::Sprite &proto, const sf::Sprite &movingPro
 
         Platform p;
         if (isMoving)
-            p.init(movingProto, px, float(y), true, 100.f); // скорость по X = 1
+            p.init(movingProto, px, float(y), true, 500.f); // скорость по X = 1
         else
             p.init(proto, px, float(y));
 
@@ -55,9 +56,10 @@ void PlatformSystem::update(float shift, int W, int H, float dt)
         p.dxFrame = 0.f; // новое поле в Platform для смещения за кадр
         if (p.moving)
         {
-            p.dxFrame = 5 * p.dx * dt; // реальное смещение за кадр
+            p.dxFrame = p.dx * dt; // реальное смещение за кадр
             p.x += p.dxFrame;
 
+            // Проверка границ и отражение
             if (p.x < 0)
             {
                 p.x = 0;
@@ -68,6 +70,11 @@ void PlatformSystem::update(float shift, int W, int H, float dt)
                 p.x = W - p.w;
                 p.dx = -p.dx;
             }
+
+            // Вывод в консоль
+            std::cout << "dxFrame = " << p.dxFrame
+                      << " (dx = " << p.dx << ", x = " << p.x << ")"
+                      << std::endl;
         }
 
         p.sprite.setPosition(p.x, p.y);

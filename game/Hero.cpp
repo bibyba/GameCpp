@@ -40,20 +40,20 @@ void Hero::jump()
     vSpeed = -HERO_JUMP_SPEED;
 }
 
-void Hero::move(float dt, int windowWidth)
+void Hero::move(float dt, int windowWidth, float speed)
 {
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::D))
     {
         sprite.setScale(-1.f, 1.f);
-        x += HERO_MOVE_SPEED * dt;
+        x += speed * dt;
     }
 
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::A))
     {
         sprite.setScale(1.f, 1.f);
-        x -= HERO_MOVE_SPEED * dt;
+        x -= speed * dt;
     }
 
     if (x < 0)
@@ -74,4 +74,11 @@ void Hero::applyGravity(float dt)
 void Hero::draw(sf::RenderWindow &win)
 {
     win.draw(sprite);
+}
+
+void Hero::moveBy(float dx, float dy, float dt)
+{
+    x += dx * dt;
+    y += dy * dt;
+    sprite.setPosition(x, y);
 }

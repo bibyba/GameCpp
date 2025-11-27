@@ -14,9 +14,10 @@ public:
     void init(const sf::Sprite &spr, int windowWidth, float bottomY);
     bool landing(float platX, float platY, float platW, float platH, float dt);
     void jump();
-    void move(float dt, int windowWidth);
+    void move(float dt, int windowWidth, float speed);
     void applyGravity(float dt);
     void draw(sf::RenderWindow &win);
+    void moveBy(float dx, float dy, float dt);
 };
 
 #endif
