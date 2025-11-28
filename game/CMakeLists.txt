@@ -8,6 +8,10 @@ add_executable(game
     Score.cpp
     BulletSystem.cpp
     UIHelpers.cpp
+    FloatingTextManager.cpp
+    StartScreen.cpp
 )
+
+target_include_directories(game PRIVATE include)
 
 target_link_libraries(game PRIVATE common_lib)

@@ -14,6 +14,12 @@ bool GameResources::loadAll()
         return false;
     if (!movingPlatform.loadFromFile(pathMovingPlatform))
         return false;
+    if (!icePlatform.loadFromFile(pathIcePlatform))
+        return false;
+    if (!fakePlatform.loadFromFile(pathFakePlatform))
+        return false;
+    if (!menuBackground.loadFromFile(pathMenuBackground))
+        return false;
 
     return true;
 }

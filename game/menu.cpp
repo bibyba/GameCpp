@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 #include "game.h"
+#include "GameResources.h"
 
 sf::Text createTitle(const sf::Font &font, const sf::RenderWindow &window)
 {
@@ -42,24 +43,18 @@ std::vector<sf::Text> createMenuItems(const std::vector<std::string> &items, con
     return menuText;
 }
 
-bool loadBackground(const std::string &path,
-                    sf::Texture &texture,
+bool loadBackground(const sf::Texture &texture,
                     sf::Sprite &sprite,
                     const sf::RenderWindow &window)
 {
-    if (!texture.loadFromFile(path))
-    {
-        std::cerr << "Не удалось загрузить фон меню: " << path << std::endl;
-        return false;
-    }
+    sprite.setTexture(texture); // Устанавливаем текстуру в спрайт
 
-    sprite.setTexture(texture);
-
+    // Масштабируем спрайт в зависимости от размера окна
     float scaleX = (float)window.getSize().x / texture.getSize().x;
     float scaleY = (float)window.getSize().y / texture.getSize().y;
     sprite.setScale(scaleX, scaleY);
 
-    return true;
+    return true; // Возвращаем true, если успешно
 }
 
 void updateMenuSelection(int &selected, int itemsCount, sf::Keyboard::Key key)
@@ -78,20 +73,15 @@ void updateMenuSelection(int &selected, int itemsCount, sf::Keyboard::Key key)
     }
 }
 
-int runMenu(sf::RenderWindow &window, const sf::Font &font)
+int runMenu(sf::RenderWindow &window, const sf::Texture &texture, const sf::Font &font)
 {
     sf::Text title = createTitle(font, window);
     std::vector<std::string> items = {"Play", "Rating", "Exit"};
     std::vector<sf::Text> menuText = createMenuItems(items, font, window);
     int selected = 0;
 
-    sf::Texture backgroundTexture;
     sf::Sprite background;
-    bool bgLoaded = loadBackground(
-        "C:/CppCourse/game/game/images/menubackground.png",
-        backgroundTexture,
-        background,
-        window);
+    bool bgLoaded = loadBackground(texture, background, window);
 
     while (window.isOpen())
     {
@@ -133,21 +123,17 @@ int runMenu(sf::RenderWindow &window, const sf::Font &font)
 
 int main()
 {
+    GameResources resources;
+    if (!resources.loadAll())
+        return -1;
     sf::VideoMode mode = sf::VideoMode::getDesktopMode();
     sf::RenderWindow window(mode, "Game", sf::Style::Fullscreen);
-
-    sf::Font font;
-    if (!font.loadFromFile("C:/CppCourse/game/game/fonts/RobotoMono-VariableFont_wght.ttf"))
-    {
-        std::cerr << "Не удалось загрузить шрифт!" << std::endl;
-        return -1;
-    }
 
     bool running = true;
 
     while (running && window.isOpen())
     {
-        int choice = runMenu(window, font);
+        int choice = runMenu(window, resources.menuBackground, resources.font);
 
         if (choice == 0)
         {

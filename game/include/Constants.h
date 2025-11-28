@@ -2,12 +2,14 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 
-constexpr int PLATFORM_COUNT = 5;
-constexpr int PLATFORM_MIN_GAP = 100;
+constexpr int PLATFORM_COUNT = 7;
+constexpr int PLATFORM_MIN_GAP = 80;
 constexpr int PLATFORM_MAX_GAP = 180;
 constexpr int PLATFORM_START_OFFSET_Y = 200;
 
+constexpr float CAMERA_RISE_SPEED = 50.f;
 constexpr float HERO_MOVE_SPEED = 500.f;
+constexpr float PLATFORM_MOVE_SPEED = 500.f;
 constexpr float HERO_JUMP_SPEED = 1200.f;
 constexpr float HERO_COLLISION_TRIM = 0.2f;
 constexpr float HERO_ORIGIN_SCALE = 0.5f;

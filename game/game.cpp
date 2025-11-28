@@ -13,10 +13,11 @@
 #include "Score.h"
 #include "BulletSystem.h"
 #include "UIHelpers.h"
+#include "FloatingTextManager.h"
+#include "StartScreen.h"
 
 int runGame(sf::RenderWindow &window)
 {
-
     const int W = window.getSize().x;
     const int H = window.getSize().y;
 
@@ -37,6 +38,8 @@ int runGame(sf::RenderWindow &window)
     // Платформы
     sf::Sprite sPlat(resources.platform);
     sf::Sprite sMovingPlat(resources.movingPlatform);
+    sf::Sprite sIcePlat(resources.icePlatform);
+    sf::Sprite sFakePlat(resources.fakePlatform);
 
     // Земля
     sf::Sprite sBottom(resources.ground);
@@ -50,7 +53,7 @@ int runGame(sf::RenderWindow &window)
 
     // Система платформ
     PlatformSystem platformSystem;
-    platformSystem.create(sPlat, sMovingPlat, W, H);
+    platformSystem.create(sPlat, sMovingPlat, sIcePlat, sFakePlat, W, H);
     auto &plats = platformSystem.getAll();
 
     // Счёт
@@ -61,6 +64,10 @@ int runGame(sf::RenderWindow &window)
     BulletSystem bulletSystem;
 
     sf::Clock clock;
+    FloatingTextManager floatingTextManager;
+
+    // Флаг старта игры
+    bool gameStarted = false;
 
     while (window.isOpen())
     {
@@ -72,72 +79,124 @@ int runGame(sf::RenderWindow &window)
         {
             if (e.type == sf::Event::Closed)
                 return 0;
+
+            // Нажатие W или стрелка вверх для старта
+            if (!gameStarted &&
+                (sf::Keyboard::isKeyPressed(sf::Keyboard::W) ||
+                 sf::Keyboard::isKeyPressed(sf::Keyboard::Up)))
+            {
+                gameStarted = true;
+            }
         }
 
-        // Камера вверх (если герой прыгает)
-        float shift = 0.f;
+        // Если игра ещё не стартовала — показываем только фон, платформы, героя и текст
+        if (!gameStarted)
+        {
+            showStartScreen(window, hero, sBackground, sBottom, bottomBaseY, bottomOffset, plats, resources.font, W, H);
+            continue; // пропускаем остальной игровой код
+        }
+        // --- основной игровой код после старта ---
+
+        // Камера вверх (постоянно)
+        float shift = CAMERA_RISE_SPEED * dt;
+        int multiplier = score.get() / 500 + 1;
+        multiplier = std::min(multiplier, 5);
+        shift *= multiplier;
+
         if (hero.vSpeed < 0 && hero.y < cameraFollowY)
         {
-            shift = -hero.vSpeed * dt;
-            score.add(shift * 0.05f);
+            float heroShift = -hero.vSpeed * dt;
+            shift = std::max(shift, heroShift);
+            score.add(heroShift * 0.05f);
 
             hero.y = cameraFollowY;
             hero.sprite.setPosition(hero.x, hero.y);
 
+            bottomOffset += heroShift;
+            if (bottomOffset > bottomHeight)
+                bottomOffset = bottomHeight;
+        }
+        else
+        {
+            score.add(shift * 0.05f);
             bottomOffset += shift;
             if (bottomOffset > bottomHeight)
                 bottomOffset = bottomHeight;
         }
 
-        // 1️⃣ Обновляем платформы
-        platformSystem.update(shift, W, H, dt);
+        // Обновляем платформы
+        platformSystem.update(shift, W, H, dt, PLATFORM_MOVE_SPEED);
 
-        bool onPlat = false;
+        for (Platform &p : plats)
+            p.updateFakeAnimation(dt);
 
-        // 2️⃣ Проверка столкновений с платформами
+        hero.onPlatform = false;
+
+        // Проверка столкновений с платформами
         for (Platform &p : plats)
         {
             if (hero.landing(p.x, p.y, p.w, p.h, dt))
             {
+                if (p.fake)
+                {
+                    if (!p.breaking)
+                    {
+                        p.breaking = true;
+                        p.fakeFrame = 1;
+                        p.breakTimer = 0.f;
+                        floatingTextManager.add("+100", resources.font, 30,
+                                                sf::Vector2f(p.x + p.w / 2.f, p.y),
+                                                1.f, 50.f, sf::Color(255, 165, 0));
+                        score.add(100);
+                    }
+                    continue;
+                }
                 hero.vSpeed = 0.f;
                 hero.y = p.y - hero.h * 0.5f;
-
-                // Если платформа движущаяся, компенсируем её смещение
+                hero.onPlatform = true;
                 if (p.moving)
-                    hero.x += p.dxFrame * 2;
-                // hero.moveBy(500.f, 0.f, dt);
+                    hero.platformSpeedX = p.dx * p.directionX;
+                else if (p.ice)
+                    hero.platformSpeedX = PLATFORM_MOVE_SPEED * p.directionX * 1.5;
+                else
+                    hero.platformSpeedX = 0.f;
 
                 hero.sprite.setPosition(hero.x, hero.y);
-                onPlat = true;
-                break; // нашли платформу — не проверяем остальные
+                break;
             }
         }
 
-        // 3️⃣ Проверка земли
+        // Проверка земли
         float bottomY = bottomBaseY + bottomOffset;
-        if (!onPlat && hero.landing(0, bottomY, W, bottomHeight, dt) && bottomY < H)
+        if (!hero.onPlatform && hero.landing(0, bottomY, W, bottomHeight, dt) && bottomY < H)
         {
             hero.vSpeed = 0.f;
             hero.y = bottomY - hero.h * 0.5f;
+            hero.onPlatform = true;
+            hero.platformSpeedX = 0.f;
             hero.sprite.setPosition(hero.x, hero.y);
-            onPlat = true;
         }
 
-        // 4️⃣ Движение героя по клавишам
+        // Движение героя
         hero.move(dt, W, HERO_MOVE_SPEED);
 
-        // 5️⃣ Прыжок
-        if (onPlat && (sf::Keyboard::isKeyPressed(sf::Keyboard::Up) ||
-                       sf::Keyboard::isKeyPressed(sf::Keyboard::W)))
+        if (hero.onPlatform)
+        {
+            hero.x += hero.platformSpeedX * dt;
+            hero.sprite.setPosition(hero.x, hero.y);
+        }
+
+        // Прыжок
+        if (hero.onPlatform && (sf::Keyboard::isKeyPressed(sf::Keyboard::Up) ||
+                                sf::Keyboard::isKeyPressed(sf::Keyboard::W)))
         {
             hero.jump();
         }
 
-        // 6️⃣ Гравитация, если герой не на платформе
-        if (!onPlat)
+        if (!hero.onPlatform)
             hero.applyGravity(dt);
 
-        // 7️⃣ Стрельба
+        // Стрельба
         shootTimer += dt;
         if (sf::Mouse::isButtonPressed(sf::Mouse::Left) &&
             shootTimer >= BULLET_SHOOT_COOLDOWN)
@@ -158,7 +217,7 @@ int runGame(sf::RenderWindow &window)
 
         bulletSystem.update(dt, W, H);
 
-        // 8️⃣ Проверка падения
+        // Проверка падения
         if (hero.y + hero.h * 0.5f >= H)
         {
             window.clear();
@@ -168,11 +227,10 @@ int runGame(sf::RenderWindow &window)
             return 0;
         }
 
-        // 9️⃣ Рендер
+        // Рендер
         window.clear();
         window.draw(sBackground);
 
-        // Земля
         sBottom.setTextureRect(sf::IntRect(
             0, 0,
             resources.ground.getSize().x,
@@ -180,19 +238,13 @@ int runGame(sf::RenderWindow &window)
         sBottom.setPosition(0, bottomBaseY + bottomOffset);
         window.draw(sBottom);
 
-        // Платформы
         for (Platform &p : plats)
             window.draw(p.sprite);
 
-        // Пули
         bulletSystem.draw(window);
-
-        // Герой
         hero.draw(window);
-
-        // Счёт
         score.draw(window);
-
+        floatingTextManager.updateAndDraw(window, dt);
         window.display();
     }
 

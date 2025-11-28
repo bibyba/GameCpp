@@ -75,54 +75,77 @@ build cmake_object_order_depends_target_game: phony || .
 build game/CMakeFiles/game.dir/Menu.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Menu.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
   DEP_FILE = game\CMakeFiles\game.dir\Menu.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
 build game/CMakeFiles/game.dir/Game.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Game.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
   DEP_FILE = game\CMakeFiles\game.dir\Game.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
 build game/CMakeFiles/game.dir/GameResources.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/GameResources.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
   DEP_FILE = game\CMakeFiles\game.dir\GameResources.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
 build game/CMakeFiles/game.dir/Hero.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Hero.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
   DEP_FILE = game\CMakeFiles\game.dir\Hero.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
 build game/CMakeFiles/game.dir/Platform.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Platform.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
   DEP_FILE = game\CMakeFiles\game.dir\Platform.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
 build game/CMakeFiles/game.dir/PlatformSystem.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/PlatformSystem.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
   DEP_FILE = game\CMakeFiles\game.dir\PlatformSystem.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
 build game/CMakeFiles/game.dir/Score.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Score.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
   DEP_FILE = game\CMakeFiles\game.dir\Score.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
 build game/CMakeFiles/game.dir/BulletSystem.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/BulletSystem.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
   DEP_FILE = game\CMakeFiles\game.dir\BulletSystem.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
 build game/CMakeFiles/game.dir/UIHelpers.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/UIHelpers.cpp || cmake_object_order_depends_target_game
   DEFINES = -DSFML_STATIC
   DEP_FILE = game\CMakeFiles\game.dir\UIHelpers.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
+  OBJECT_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+
+build game/CMakeFiles/game.dir/FloatingTextManager.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/FloatingTextManager.cpp || cmake_object_order_depends_target_game
+  DEFINES = -DSFML_STATIC
+  DEP_FILE = game\CMakeFiles\game.dir\FloatingTextManager.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
+  OBJECT_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+
+build game/CMakeFiles/game.dir/StartScreen.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/StartScreen.cpp || cmake_object_order_depends_target_game
+  DEFINES = -DSFML_STATIC
+  DEP_FILE = game\CMakeFiles\game.dir\StartScreen.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/include
   OBJECT_DIR = game\CMakeFiles\game.dir
   OBJECT_FILE_DIR = game\CMakeFiles\game.dir
 
@@ -134,7 +157,7 @@ build game/CMakeFiles/game.dir/UIHelpers.cpp.obj: CXX_COMPILER__game_unscanned_ 
 #############################################
 # Link the executable game\game.exe
 
-build game/game.exe: CXX_EXECUTABLE_LINKER__game_ game/CMakeFiles/game.dir/Menu.cpp.obj game/CMakeFiles/game.dir/Game.cpp.obj game/CMakeFiles/game.dir/GameResources.cpp.obj game/CMakeFiles/game.dir/Hero.cpp.obj game/CMakeFiles/game.dir/Platform.cpp.obj game/CMakeFiles/game.dir/PlatformSystem.cpp.obj game/CMakeFiles/game.dir/Score.cpp.obj game/CMakeFiles/game.dir/BulletSystem.cpp.obj game/CMakeFiles/game.dir/UIHelpers.cpp.obj
+build game/game.exe: CXX_EXECUTABLE_LINKER__game_ game/CMakeFiles/game.dir/Menu.cpp.obj game/CMakeFiles/game.dir/Game.cpp.obj game/CMakeFiles/game.dir/GameResources.cpp.obj game/CMakeFiles/game.dir/Hero.cpp.obj game/CMakeFiles/game.dir/Platform.cpp.obj game/CMakeFiles/game.dir/PlatformSystem.cpp.obj game/CMakeFiles/game.dir/Score.cpp.obj game/CMakeFiles/game.dir/BulletSystem.cpp.obj game/CMakeFiles/game.dir/UIHelpers.cpp.obj game/CMakeFiles/game.dir/FloatingTextManager.cpp.obj game/CMakeFiles/game.dir/StartScreen.cpp.obj
   LINK_LIBRARIES = -lsfml-graphics-s  -lsfml-window-s  -lsfml-system-s  -lfreetype  -ljpeg  -lopengl32  -lgdi32  -lwinmm  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
   OBJECT_DIR = game\CMakeFiles\game.dir
   POST_BUILD = cd .

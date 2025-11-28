@@ -28,7 +28,7 @@ bool Hero::landing(float platX, float platY, float platW, float platH, float dt)
     float pRight = platX + platW;
     float pTop = platY;
 
-    return (vSpeed > 0 &&
+    return (vSpeed >= 0 &&
             bottom <= pTop + EPSILON &&
             nextBottom >= pTop - EPSILON &&
             right > pLeft &&
@@ -76,9 +76,9 @@ void Hero::draw(sf::RenderWindow &win)
     win.draw(sprite);
 }
 
-void Hero::moveBy(float dx, float dy, float dt)
+void Hero::moveBy(float dirX, float dirY, float speed, float dt)
 {
-    x += dx * dt;
-    y += dy * dt;
+    x += dirX * speed * dt;
+    y += dirY * speed * dt;
     sprite.setPosition(x, y);
 }
