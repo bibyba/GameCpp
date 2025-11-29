@@ -17,16 +17,12 @@ class BulletSystem
 public:
     BulletSystem() = default;
 
-    // Создать пулю
     void shoot(float x, float y, sf::Vector2f dir);
 
-    // Обновление всех пуль
     void update(float dt, int W, int H);
 
-    // Отрисовка всех пуль
     void draw(sf::RenderWindow &win);
 
-    // Очистка всех пуль
     void clear();
 
 private:

@@ -1,5 +1,5 @@
 #include "UIHelpers.h"
-#include "Constants.h" // чтобы были GAME_OVER_TEXT_SIZE и GAME_OVER_TEXT_COLOR
+#include "Constants.h"
 
 sf::Text createGameOverText(const sf::Font &font, int W, int H)
 {

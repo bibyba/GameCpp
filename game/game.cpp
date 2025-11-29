@@ -21,7 +21,6 @@ int runGame(sf::RenderWindow &window)
     const int W = window.getSize().x;
     const int H = window.getSize().y;
 
-    // Загружаем ресурсы
     GameResources resources;
     if (!resources.loadAll())
         return -1;
@@ -30,57 +29,47 @@ int runGame(sf::RenderWindow &window)
     float bottomOffset = 0.f;
     float cameraFollowY = H * CAMERA_FOLLOW_RATIO;
 
-    // Фон
     sf::Sprite sBackground(resources.background);
     sBackground.setScale(float(W) / resources.background.getSize().x,
                          float(H) / resources.background.getSize().y);
 
-    // Платформы
     sf::Sprite sPlat(resources.platform);
     sf::Sprite sMovingPlat(resources.movingPlatform);
     sf::Sprite sIcePlat(resources.icePlatform);
     sf::Sprite sFakePlat(resources.fakePlatform);
 
-    // Земля
     sf::Sprite sBottom(resources.ground);
     sBottom.setScale(float(W) / resources.ground.getSize().x, 1.f);
     float bottomBaseY = H - resources.ground.getSize().y;
     float bottomHeight = sBottom.getGlobalBounds().height;
 
-    // Герой
     Hero hero;
     hero.init(sf::Sprite(resources.hero), W, bottomBaseY);
 
-    // Система платформ
     PlatformSystem platformSystem;
     platformSystem.create(sPlat, sMovingPlat, sIcePlat, sFakePlat, W, H);
     auto &plats = platformSystem.getAll();
 
-    // Счёт
     Score score(resources.font, W);
     sf::Text gameOverText = createGameOverText(resources.font, W, H);
 
-    // Пули
     BulletSystem bulletSystem;
 
     sf::Clock clock;
     FloatingTextManager floatingTextManager;
 
-    // Флаг старта игры
     bool gameStarted = false;
 
     while (window.isOpen())
     {
         float dt = clock.restart().asSeconds();
 
-        // Обработка событий
         sf::Event e;
         while (window.pollEvent(e))
         {
             if (e.type == sf::Event::Closed)
                 return 0;
 
-            // Нажатие W или стрелка вверх для старта
             if (!gameStarted &&
                 (sf::Keyboard::isKeyPressed(sf::Keyboard::W) ||
                  sf::Keyboard::isKeyPressed(sf::Keyboard::Up)))
@@ -89,15 +78,12 @@ int runGame(sf::RenderWindow &window)
             }
         }
 
-        // Если игра ещё не стартовала — показываем только фон, платформы, героя и текст
         if (!gameStarted)
         {
             showStartScreen(window, hero, sBackground, sBottom, bottomBaseY, bottomOffset, plats, resources.font, W, H);
-            continue; // пропускаем остальной игровой код
+            continue;
         }
-        // --- основной игровой код после старта ---
 
-        // Камера вверх (постоянно)
         float shift = CAMERA_RISE_SPEED * dt;
         int multiplier = score.get() / 500 + 1;
         multiplier = std::min(multiplier, 5);
@@ -124,7 +110,6 @@ int runGame(sf::RenderWindow &window)
                 bottomOffset = bottomHeight;
         }
 
-        // Обновляем платформы
         platformSystem.update(shift, W, H, dt, PLATFORM_MOVE_SPEED);
 
         for (Platform &p : plats)
@@ -132,7 +117,6 @@ int runGame(sf::RenderWindow &window)
 
         hero.onPlatform = false;
 
-        // Проверка столкновений с платформами
         for (Platform &p : plats)
         {
             if (hero.landing(p.x, p.y, p.w, p.h, dt))
@@ -166,7 +150,6 @@ int runGame(sf::RenderWindow &window)
             }
         }
 
-        // Проверка земли
         float bottomY = bottomBaseY + bottomOffset;
         if (!hero.onPlatform && hero.landing(0, bottomY, W, bottomHeight, dt) && bottomY < H)
         {
@@ -177,7 +160,6 @@ int runGame(sf::RenderWindow &window)
             hero.sprite.setPosition(hero.x, hero.y);
         }
 
-        // Движение героя
         hero.move(dt, W, HERO_MOVE_SPEED);
 
         if (hero.onPlatform)
@@ -186,7 +168,6 @@ int runGame(sf::RenderWindow &window)
             hero.sprite.setPosition(hero.x, hero.y);
         }
 
-        // Прыжок
         if (hero.onPlatform && (sf::Keyboard::isKeyPressed(sf::Keyboard::Up) ||
                                 sf::Keyboard::isKeyPressed(sf::Keyboard::W)))
         {
@@ -196,7 +177,6 @@ int runGame(sf::RenderWindow &window)
         if (!hero.onPlatform)
             hero.applyGravity(dt);
 
-        // Стрельба
         shootTimer += dt;
         if (sf::Mouse::isButtonPressed(sf::Mouse::Left) &&
             shootTimer >= BULLET_SHOOT_COOLDOWN)
@@ -217,7 +197,6 @@ int runGame(sf::RenderWindow &window)
 
         bulletSystem.update(dt, W, H);
 
-        // Проверка падения
         if (hero.y + hero.h * 0.5f >= H)
         {
             window.clear();
@@ -227,7 +206,6 @@ int runGame(sf::RenderWindow &window)
             return 0;
         }
 
-        // Рендер
         window.clear();
         window.draw(sBackground);
 

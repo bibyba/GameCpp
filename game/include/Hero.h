@@ -10,8 +10,6 @@ public:
     float x = 0, y = 0;
     float w = 0, h = 0;
     float vSpeed = 0.f;
-
-    // Новые поля:
     bool onPlatform = false;
     float platformSpeedX = 0.f;
 

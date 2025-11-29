@@ -47,14 +47,13 @@ bool loadBackground(const sf::Texture &texture,
                     sf::Sprite &sprite,
                     const sf::RenderWindow &window)
 {
-    sprite.setTexture(texture); // Устанавливаем текстуру в спрайт
+    sprite.setTexture(texture);
 
-    // Масштабируем спрайт в зависимости от размера окна
     float scaleX = (float)window.getSize().x / texture.getSize().x;
     float scaleY = (float)window.getSize().y / texture.getSize().y;
     sprite.setScale(scaleX, scaleY);
 
-    return true; // Возвращаем true, если успешно
+    return true;
 }
 
 void updateMenuSelection(int &selected, int itemsCount, sf::Keyboard::Key key)

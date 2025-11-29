@@ -6,10 +6,18 @@
 
 class PlatformSystem
 {
+public:
+    enum Type
+    {
+        Normal,
+        Moving,
+        Ice,
+        Fake
+    };
+
 private:
     std::vector<Platform> plats;
 
-    // Прототипы платформ
     sf::Sprite proto;
     sf::Sprite movingProto;
     sf::Sprite iceProto;
@@ -30,6 +38,8 @@ public:
     void update(float shift, int W, int H, float dt, float speed);
 
 private:
-    // <<< Добавляем эту строку
     bool checkCollision(float x, float y, float w, float h, const std::vector<Platform> &plats);
+    Type chooseType(bool allowFake, bool fakeExists);
+    float findFreeX(float y, float w, float h, int W);
+    void initPlatform(Platform &p, Type type, float x, float y, int W);
 };
