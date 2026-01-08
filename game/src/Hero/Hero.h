@@ -16,11 +16,11 @@ public:
     float h = 0.f;
 
     sf::Texture heroTexture;
-    int frameCount = 10;
+    int frameCount = HERO_FRAME_COUNT;
     int currentFrame = 0;
 
     float animTimer = 0.f;
-    float frameTime = 0.035f;
+    float frameTime = HERO_FRAME_TIME;
 
     int frameWidth = 0;
     int frameHeight = 0;
@@ -29,7 +29,7 @@ public:
 
     float jumpRotation = 0.f;
     bool jumping = false;
-    float jumpSpinSpeed = 0.85f;
+    float jumpSpinSpeed = HERO_JUMP_SPIN_SPEED;
     int spinDir = 1;
     int facingDir = 1;
 
@@ -50,21 +50,21 @@ public:
     bool invincible = false;
     bool flyingUp = false;
     float flyTimer = 0.f;
-    const float flyDuration = 4.f;
-    float flyAcceleration = -1700.f;
+    const float flyDuration = HERO_FLY_DURATION;
+    float flyAcceleration = HERO_FLY_ACCELERATION;
 
     sf::Texture deathTexture;
     int deathFrame = 0;
     float deathAnimTimer = 0.f;
-    float deathAnimSpeed = 0.08f;
+    float deathAnimSpeed = HERO_DEATH_ANIM_SPEED;
 
-    static const int DeathFrameCount = 6;
+    static const int DeathFrameCount = HERO_DEATH_FRAME_COUNT;
     int deathFrameWidth = 0;
     int deathFrameHeight = 0;
 
     bool isSmall = false;
     float smallTimer = 0.f;
-    const float smallDuration = 6.f;
+    const float smallDuration = HERO_SMALL_DURATION;
     sf::Vector2f originalScale;
 
     float shieldBlink = 0.f;

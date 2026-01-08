@@ -1,4 +1,5 @@
 #include "FloatingTextManager.h"
+#include "Constants.h"
 
 void FloatingTextManager::add(const std::string &str, const sf::Font &font, unsigned int size,
                               sf::Vector2f position, float lifetime, float rise, sf::Color color)

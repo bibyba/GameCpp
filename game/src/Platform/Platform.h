@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include "Constants.h"
 
 class Platform
 {
@@ -22,7 +23,7 @@ public:
     int fakeFrame = 0;
     bool breaking = false;
     float breakTimer = 0.f;
-    float breakDelay = 0.05f;
+    float breakDelay = PLATFORM_BREAK_DELAY;
 
     Platform() = default;
 

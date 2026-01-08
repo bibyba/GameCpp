@@ -62,14 +62,14 @@ void Enemy::update(float dt, float cameraShift, float screenWidth, float screenH
         {
             x += speedX * dirX * dt;
 
-            float amplitude = screenHeight * 0.2f;
-            float frequency = 2.f;
-            y += amplitude * std::sin(frequency * x / 50.f) * dt;
+            float amplitude = screenHeight * ENEMY_FLY_AMPLITUDE_MULTIPLIER;
+            float frequency = ENEMY_FLY_FREQUENCY;
+            y += amplitude * std::sin(frequency * x / ENEMY_FLY_FREQUENCY_DIVISOR) * dt;
 
-            y += cameraShift / 4;
+            y += cameraShift / ENEMY_CAMERA_SHIFT_DIVISOR;
 
-            if (x < -100.f || x > screenWidth + 100.f ||
-                y < -200.f || y > screenHeight + 200.f)
+            if (x < ENEMY_OFFSCREEN_LEFT_OFFSET || x > screenWidth + ENEMY_OFFSCREEN_RIGHT_OFFSET ||
+                y < ENEMY_OFFSCREEN_TOP_OFFSET || y > screenHeight + ENEMY_OFFSCREEN_BOTTOM_OFFSET)
             {
                 alive = false;
                 dying = false;
@@ -117,7 +117,7 @@ void Enemy::update(float dt, float cameraShift, float screenWidth, float screenH
 
 void Enemy::playDeathAnimation(float dt)
 {
-    float deathAnimModifier = 0.3f;
+    float deathAnimModifier = ENEMY_DEATH_ANIM_MODIFIER;
 
     deathAnimTimer += dt;
     if (deathAnimTimer >= deathAnimSpeed * deathAnimModifier)

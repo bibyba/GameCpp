@@ -1,4 +1,3 @@
-
 #include "PlatformSystem.h"
 #include "Constants.h"
 #include <cstdlib>
@@ -30,11 +29,11 @@ void PlatformSystem::createItemOnPlatform(const Platform &plat, GameResources &r
         return;
 
     int chance = std::rand() % 100;
-    if (chance >= 50)
+    if (chance >= PLATFORM_ITEM_CHANCE_PERCENT)
         return;
 
     ItemType type;
-    int r = std::rand() % 3;
+    int r = std::rand() % PLATFORM_ITEM_TYPES_COUNT;
     if (r == 0)
         type = ItemType::Small;
     else if (r == 1)
@@ -56,16 +55,16 @@ void PlatformSystem::createItemOnPlatform(const Platform &plat, GameResources &r
         break;
     }
 
-    float itemY = plat.y - sprite.getGlobalBounds().height / 2 - 5.f;
+    float itemY = plat.y - sprite.getGlobalBounds().height / 2 - PLATFORM_ITEM_Y_OFFSET;
     float itemX = plat.x + plat.w / 2.f;
 
     if (type == ItemType::Score)
     {
-        int coinCount = std::rand() % 5 + 1;
+        int coinCount = std::rand() % PLATFORM_COIN_COUNT_MAX + PLATFORM_COIN_COUNT_MIN;
 
         float coinWidth = sprite.getGlobalBounds().width;
 
-        float spacing = 10.f;
+        float spacing = PLATFORM_COIN_SPACING;
 
         for (int i = 0; i < coinCount; ++i)
         {
@@ -86,14 +85,14 @@ void PlatformSystem::createEnemyOnPlatform(const Platform &plat, GameResources &
     auto e = std::make_unique<Enemy>(resources);
 
     float startX = plat.x + plat.w / 2.f;
-    float startY = plat.y - plat.h + 45.f;
+    float startY = plat.y - plat.h + PLATFORM_ENEMY_Y_OFFSET;
     float leftBound = plat.x;
     float rightBound = plat.x + plat.w;
 
-    EnemyType type = (std::rand() % 100 < 50) ? EnemyType::Walking : EnemyType::Flying;
+    EnemyType type = (std::rand() % 100 < PLATFORM_ENEMY_TYPE_CHANCE_PERCENT) ? EnemyType::Walking : EnemyType::Flying;
 
-    float topBound = startY - 50.f;
-    float bottomBound = startY + 50.f;
+    float topBound = startY - PLATFORM_ENEMY_BOUND_OFFSET;
+    float bottomBound = startY + PLATFORM_ENEMY_BOUND_OFFSET;
 
     if (type == EnemyType::Walking)
     {
@@ -129,11 +128,11 @@ PlatformSystem::Type PlatformSystem::chooseType(bool allowFake, bool fakeExists)
 {
     int r = std::rand() % 100;
 
-    if (r < 25)
+    if (r < PLATFORM_TYPE_CHANCE_MOVING_PERCENT)
         return Moving;
-    if (r < 25 + 20)
+    if (r < PLATFORM_TYPE_CHANCE_MOVING_PERCENT + PLATFORM_TYPE_CHANCE_ICE_PERCENT)
         return Ice;
-    if (allowFake && !fakeExists && r < 25 + 20 + 50)
+    if (allowFake && !fakeExists && r < PLATFORM_TYPE_CHANCE_MOVING_PERCENT + PLATFORM_TYPE_CHANCE_ICE_PERCENT + PLATFORM_TYPE_CHANCE_FAKE_PERCENT)
         return Fake;
 
     return Normal;
@@ -148,7 +147,7 @@ float PlatformSystem::findFreeX(float y, float w, float h, int W)
     {
         x = float(std::rand() % int(W - w));
         tries++;
-    } while (checkCollision(x, y, w, h, plats) && tries < 500);
+    } while (checkCollision(x, y, w, h, plats) && tries < PLATFORM_MAX_FIND_TRIES);
 
     return x;
 }
@@ -163,10 +162,10 @@ void PlatformSystem::initPlatform(Platform &p, Type type, float x, float y, int 
 
         p.directionX = (std::rand() % 2) ? 1 : -1;
 
-        p.dx = PLATFORM_MOVE_SPEED * frand(0.5f, 2.0f);
+        p.dx = PLATFORM_MOVE_SPEED * frand(PLATFORM_MOVING_SPEED_MIN_MULTIPLIER, PLATFORM_MOVING_SPEED_MAX_MULTIPLIER);
 
-        float minAmp = W * 0.30f;
-        float maxAmp = W * 0.80f;
+        float minAmp = W * PLATFORM_AMPLITUDE_MIN_RATIO;
+        float maxAmp = W * PLATFORM_AMPLITUDE_MAX_RATIO;
         float amp = frand(minAmp, maxAmp);
 
         float start = frand(0.f, W - amp - p.w);
@@ -216,9 +215,9 @@ void PlatformSystem::create(const sf::Sprite &proto,
     float w = proto.getGlobalBounds().width;
     float h = proto.getGlobalBounds().height;
 
-    int y = H - 400;
+    int y = H - PLATFORM_INITIAL_Y_OFFSET;
 
-    bool allowFake = (std::rand() % 100) < 50;
+    bool allowFake = (std::rand() % 100) < PLATFORM_ALLOW_FAKE_CHANCE_PERCENT;
     bool fakeExists = false;
 
     for (int i = 0; i < PLATFORM_COUNT; i++)
@@ -244,7 +243,7 @@ void PlatformSystem::create(const sf::Sprite &proto,
         if (!p.moving && !p.fake && !p.ice)
         {
             int r = std::rand() % 100;
-            if (r < 30)
+            if (r < PLATFORM_ENEMY_CHANCE_PERCENT)
             {
                 createEnemyOnPlatform(p, resources);
             }
@@ -274,7 +273,7 @@ void PlatformSystem::respawnPlatform(Platform &p, int W, GameResources &resource
     if (!p.moving && !p.fake && !p.ice)
     {
         int r = std::rand() % 100;
-        if (r < 60)
+        if (r < PLATFORM_RESPAWN_ENEMY_CHANCE_PERCENT)
         {
             createEnemyOnPlatform(p, resources);
         }

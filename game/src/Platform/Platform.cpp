@@ -19,7 +19,7 @@ void Platform::init(
     fake = isFake;
 
     sf::FloatRect b = sprite.getGlobalBounds();
-    w = b.width / (fake ? 5.f : 1.f);
+    w = b.width / (fake ? PLATFORM_FAKE_FRAME_COUNT : 1.f);
     h = b.height;
 
     sprite.setTextureRect(sf::IntRect(0, 0, int(w), int(h)));
@@ -40,7 +40,7 @@ void Platform::updateFakeAnimation(float dt)
     {
         breakTimer = 0.f;
         fakeFrame++;
-        if (fakeFrame > 4)
+        if (fakeFrame > PLATFORM_FAKE_LAST_FRAME)
             fakeFrame = 4;
         sprite.setTextureRect(sf::IntRect(int(fakeFrame * w), 0, int(w), int(h)));
     }

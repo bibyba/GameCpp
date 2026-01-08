@@ -1,4 +1,5 @@
 #include "UI.h"
+#include "Constants.h"
 #include <iostream>
 
 sf::Text createText(const sf::Font &font,
@@ -24,22 +25,34 @@ sf::Text createText(const sf::Font &font,
 
 sf::Text createTitle(const sf::Font &font, const sf::RenderWindow &window)
 {
-    sf::Text title = createText(font, "Void Jump", 110, sf::Color(255, 165, 0), {0.f, 0.f}, sf::Text::Bold);
+    sf::Text title = createText(
+        font,
+        "Void Jump",
+        UI_TITLE_SIZE,
+        UI_TITLE_COLOR,
+        {0.f, 0.f},
+        sf::Text::Bold);
     sf::FloatRect bounds = title.getLocalBounds();
     title.setOrigin(bounds.left + bounds.width / 2.f, bounds.top + bounds.height / 2.f);
-    title.setPosition(window.getSize().x / 2.f, window.getSize().y / 4.f);
+    title.setPosition(window.getSize().x / 2.f, window.getSize().y / UI_TITLE_POSITION_Y_RATIO);
     return title;
 }
 
 std::vector<sf::Text> createMenuItems(const std::vector<std::string> &items, const sf::Font &font, sf::RenderWindow &window)
 {
     std::vector<sf::Text> menuText;
-    float startY = window.getSize().y / 2.f;
-    float spacing = 80.f;
+    float startY = window.getSize().y / UI_MENU_START_Y_RATIO;
+    float spacing = UI_MENU_SPACING;
 
     for (size_t i = 0; i < items.size(); ++i)
     {
-        sf::Text text = createText(font, items[i], 48, sf::Color::White, {0.f, 0.f}, sf::Text::Bold);
+        sf::Text text = createText(
+            font,
+            items[i],
+            UI_MENU_ITEM_SIZE,
+            UI_MENU_ITEM_COLOR,
+            {0.f, 0.f},
+            sf::Text::Bold);
         sf::FloatRect bounds = text.getLocalBounds();
         text.setOrigin(bounds.left + bounds.width / 2.f, bounds.top + bounds.height / 2.f);
         text.setPosition(window.getSize().x / 2.f, startY + i * spacing);
@@ -51,11 +64,31 @@ std::vector<sf::Text> createMenuItems(const std::vector<std::string> &items, con
 
 std::string enterPlayerName(sf::RenderWindow &window, const sf::Font &font, Rate &rate, int playerScore)
 {
-    sf::Text titleBase = createText(font, "New Record! Your place: ", 64, sf::Color(255, 165, 0), {200.f, 150.f});
+    sf::Text titleBase = createText(
+        font,
+        "New Record! Your place: ",
+        UI_NAME_ENTRY_TITLE_SIZE,
+        UI_NAME_ENTRY_TITLE_COLOR,
+        {UI_NAME_ENTRY_TITLE_X, UI_NAME_ENTRY_TITLE_Y});
     int place = rate.getFuturePlace(playerScore);
-    sf::Text titlePlace = createText(font, (place != -1 ? std::to_string(place) : "not in rate"), 64, sf::Color::Yellow, {200.f + titleBase.getLocalBounds().width, 150.f});
-    sf::Text hint1 = createText(font, "Enter your name: (Esc to skip)", 32, sf::Color(200, 200, 200), {200.f, 230.f});
-    sf::Text input = createText(font, "", 48, sf::Color::White, {200.f, 300.f});
+    sf::Text titlePlace = createText(
+        font,
+        (place != -1 ? std::to_string(place) : "not in rate"),
+        UI_NAME_ENTRY_TITLE_SIZE,
+        UI_NAME_ENTRY_PLACE_COLOR,
+        {UI_NAME_ENTRY_TITLE_X + titleBase.getLocalBounds().width, UI_NAME_ENTRY_TITLE_Y});
+    sf::Text hint1 = createText(
+        font,
+        "Enter your name: (Esc to skip)",
+        UI_NAME_ENTRY_HINT_SIZE,
+        UI_NAME_ENTRY_HINT_COLOR,
+        {UI_NAME_ENTRY_TITLE_X, UI_NAME_ENTRY_HINT_Y});
+    sf::Text input = createText(
+        font,
+        "",
+        UI_NAME_ENTRY_INPUT_SIZE,
+        UI_NAME_ENTRY_INPUT_COLOR,
+        {UI_NAME_ENTRY_TITLE_X, UI_NAME_ENTRY_INPUT_Y});
 
     std::string name;
     sf::Clock cursorClock;
@@ -81,7 +114,7 @@ std::string enterPlayerName(sf::RenderWindow &window, const sf::Font &font, Rate
                     name.pop_back();
                 else if (event.text.unicode == 13 && !name.empty())
                     return name;
-                else if (event.text.unicode < 128 && name.size() < 12)
+                else if (event.text.unicode < 128 && name.size() < UI_NAME_ENTRY_MAX_LENGTH)
                 {
                     char c = static_cast<char>(event.text.unicode);
                     if (std::isalnum(c))
@@ -90,7 +123,7 @@ std::string enterPlayerName(sf::RenderWindow &window, const sf::Font &font, Rate
             }
         }
 
-        if (cursorClock.getElapsedTime().asSeconds() >= 0.5f)
+        if (cursorClock.getElapsedTime().asSeconds() >= UI_NAME_ENTRY_CURSOR_BLINK_TIME)
         {
             cursorVisible = !cursorVisible;
             cursorClock.restart();
@@ -117,21 +150,42 @@ void showRating(sf::RenderWindow &window, const sf::Font &font, Rate &rate)
     std::vector<Player> topPlayers = rate.getTopPlayers();
     std::vector<sf::Text> texts;
 
-    sf::Text title = createText(font, "Top Players", 72, sf::Color(255, 165, 0), {window.getSize().x / 2.f, 100.f}, sf::Text::Bold);
+    sf::Text title = createText(
+        font,
+        "Top Players",
+        UI_RATING_TITLE_SIZE,
+        UI_RATING_TITLE_COLOR,
+        {window.getSize().x / 2.f, UI_RATING_TITLE_Y},
+        sf::Text::Bold);
     sf::FloatRect tb = title.getLocalBounds();
     title.setOrigin(tb.left + tb.width / 2.f, tb.top + tb.height / 2.f);
 
-    float startY = 200.f;
-    float lineHeight = 50.f;
-    float colIndexX = window.getSize().x * 0.25f;
-    float colNameX = window.getSize().x * 0.35f;
-    float colScoreX = window.getSize().x * 0.65f;
+    float startY = UI_RATING_START_Y;
+    float lineHeight = UI_RATING_LINE_HEIGHT;
+    float colIndexX = window.getSize().x * UI_RATING_COL_INDEX_RATIO;
+    float colNameX = window.getSize().x * UI_RATING_COL_NAME_RATIO;
+    float colScoreX = window.getSize().x * UI_RATING_COL_SCORE_RATIO;
 
     for (size_t i = 0; i < topPlayers.size(); ++i)
     {
-        texts.push_back(createText(font, std::to_string(i + 1) + ".", 42, sf::Color(211, 211, 211), {colIndexX, startY + i * lineHeight}));
-        texts.push_back(createText(font, topPlayers[i].name, 42, sf::Color(211, 211, 211), {colNameX, startY + i * lineHeight}));
-        texts.push_back(createText(font, std::to_string(topPlayers[i].score), 42, sf::Color(255, 165, 0), {colScoreX, startY + i * lineHeight}));
+        texts.push_back(createText(
+            font,
+            std::to_string(i + 1) + ".",
+            UI_RATING_ITEM_SIZE,
+            UI_RATING_ITEM_COLOR,
+            {colIndexX, startY + i * lineHeight}));
+        texts.push_back(createText(
+            font,
+            topPlayers[i].name,
+            UI_RATING_ITEM_SIZE,
+            UI_RATING_ITEM_COLOR,
+            {colNameX, startY + i * lineHeight}));
+        texts.push_back(createText(
+            font,
+            std::to_string(topPlayers[i].score),
+            UI_RATING_ITEM_SIZE,
+            UI_RATING_SCORE_COLOR,
+            {colScoreX, startY + i * lineHeight}));
     }
 
     while (window.isOpen())
@@ -214,7 +268,7 @@ int runMenu(sf::RenderWindow &window, const sf::Texture &texture, const sf::Font
         }
 
         for (size_t i = 0; i < items.size(); i++)
-            menuText[i].setFillColor((int)i == selected ? sf::Color(255, 165, 0) : sf::Color::White);
+            menuText[i].setFillColor((int)i == selected ? UI_TITLE_COLOR : UI_MENU_ITEM_COLOR);
 
         window.clear(sf::Color::Black);
         if (bgLoaded)

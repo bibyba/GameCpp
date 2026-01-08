@@ -9,8 +9,8 @@ void Hero::init(const GameResources &resources,
 {
     heroTexture = resources.hero;
 
-    frameCount = 10;
-    int totalLines = 2;
+    frameCount = HERO_FRAME_COUNT;
+    int totalLines = HERO_ANIM_LINES;
 
     frameWidth = heroTexture.getSize().x / frameCount;
     frameHeight = heroTexture.getSize().y / totalLines;
@@ -48,10 +48,10 @@ void Hero::activateFlyPowerUp(FloatingTextManager &floatingTextManager, const Ga
         floatingTextManager.add(
             "FLY MODE!",
             resources.font,
-            40,
-            sf::Vector2f(x, y - 50),
-            2.f,
-            80.f,
+            HERO_FLY_TEXT_SIZE,
+            sf::Vector2f(x, y - HERO_FLY_TEXT_OFFSET_Y),
+            HERO_FLY_TEXT_LIFETIME,
+            HERO_FLY_TEXT_RISE_SPEED,
             sf::Color::Cyan);
     }
 }
@@ -167,7 +167,7 @@ void Hero::updateAnimation(float dt)
     if (jumping)
     {
         animTimer = 0.f;
-        currentFrame = 2;
+        currentFrame = HERO_JUMP_FRAME;
         int lineIndex = currentFrame / frameCount;
         int frameIndexInLine = currentFrame % frameCount;
 
@@ -198,7 +198,7 @@ void Hero::updateAnimation(float dt)
     while (animTimer >= frameTime)
     {
         animTimer -= frameTime;
-        currentFrame = (currentFrame + 1) % (frameCount * 2);
+        currentFrame = (currentFrame + 1) % (frameCount * HERO_ANIM_LINES);
     }
 
     int lineIndex = currentFrame / frameCount;
@@ -275,12 +275,12 @@ void Hero::updatePowerUp(float dt)
 
 void Hero::initShield()
 {
-    float radius = std::max(w, h) * 0.7f;
+    float radius = std::max(w, h) * HERO_SHIELD_RADIUS_MULTIPLIER;
     shield.setRadius(radius);
     shield.setOrigin(radius, radius);
     shield.setFillColor(sf::Color::Transparent);
-    shield.setOutlineThickness(3.f);
-    shield.setOutlineColor(sf::Color(0, 200, 255, 180));
+    shield.setOutlineThickness(HERO_SHIELD_OUTLINE_THICKNESS);
+    shield.setOutlineColor(HERO_SHIELD_COLOR);
 }
 
 void Hero::updateShield(float dt)
@@ -288,12 +288,12 @@ void Hero::updateShield(float dt)
     if (!flyingUp)
         return;
 
-    shieldPulse += dt * 6.f;
-    float scale = 1.f + std::sin(shieldPulse) * 0.1f;
+    shieldPulse += dt * HERO_SHIELD_PULSE_SPEED;
+    float scale = 1.f + std::sin(shieldPulse) * HERO_SHIELD_SCALE_AMPLITUDE;
     shield.setScale(scale, scale);
 
-    shieldBlink += dt * 6.f;
-    float alpha = 100.f + std::sin(shieldBlink) * 70.f;
+    shieldBlink += dt * HERO_SHIELD_PULSE_SPEED;
+    float alpha = HERO_SHIELD_ALPHA_BASE + std::sin(shieldBlink) * HERO_SHIELD_ALPHA_AMPLITUDE;
 
     sf::Color c = shield.getOutlineColor();
     c.a = static_cast<sf::Uint8>(alpha);
@@ -315,11 +315,11 @@ void Hero::activateSmall()
         isSmall = true;
         smallTimer = 0.f;
         originalScale = sprite.getScale();
-        sprite.setScale(originalScale.x * 0.5f, originalScale.y * 0.5f);
-        w *= 0.5f;
-        h *= 0.5f;
-        bulletSpeed = 5000.f;
-        bulletCoolDown = 0.01f;
+        sprite.setScale(originalScale.x * HERO_SMALL_SCALE, originalScale.y * HERO_SMALL_SCALE);
+        w *= HERO_SMALL_SCALE;
+        h *= HERO_SMALL_SCALE;
+        bulletSpeed = HERO_SMALL_BULLET_SPEED;
+        bulletCoolDown = HERO_SMALL_BULLET_COOLDOWN;
     }
 }
 
@@ -336,8 +336,8 @@ void Hero::updateSmall(float dt)
         bulletCoolDown = 0.2f;
 
         float oldH = h;
-        w *= 2.f;
-        h *= 2.f;
+        w *= HERO_RESTORE_SCALE_MULTIPLIER;
+        h *= HERO_RESTORE_SCALE_MULTIPLIER;
         float deltaH = h - oldH;
         y -= deltaH * 0.5f;
 
