@@ -40,8 +40,33 @@ constexpr float SCORE_TEXT_OFFSET_Y = 20.f;
 constexpr int GAME_OVER_TEXT_SIZE = 60;
 const sf::Color GAME_OVER_TEXT_COLOR = sf::Color::Red;
 
+constexpr int START_SCREEN_TEXT_SIZE = 40;
+const sf::Color START_SCREEN_TEXT_COLOR(255, 165, 0);
+
 constexpr float CAMERA_FOLLOW_RATIO = 0.4f;
 
 constexpr float INITIAL_BOTTOM_OFFSET = 0.f;
 
-constexpr const char *RATE_PATH = "C:/CppCourse/game/game/assets/rating.txt";
+constexpr float GAME_OVER_SLEEP_SECONDS = 2.f;
+
+constexpr int FAKE_PLATFORM_SCORE = 100;
+constexpr int ENEMY_KILL_SCORE = 50;
+constexpr int SCORE_ITEM_VALUE = 100;
+
+constexpr float HERO_HEIGHT_MULTIPLIER = 0.5f;
+constexpr float ICE_PLATFORM_SPEED_MULTIPLIER = 1.5f;
+constexpr float SCORE_SHIFT_MULTIPLIER = 0.05f;
+
+constexpr int FLOATING_TEXT_SIZE = 30;
+constexpr float FLOATING_TEXT_RISE_SPEED = 50.f;
+constexpr float FLOATING_TEXT_LIFETIME = 1.f;
+constexpr float FLOATING_TEXT_OFFSET_Y = 50.f;
+
+constexpr float ASSIST_PLATFORM_OFFSET_Y = 5.f;
+
+constexpr const char *RATE_PATH = "../../game/assets/rating.txt";
+
+constexpr float TEXT_CENTER_OFFSET = 0.5f;
+constexpr float PLATFORM_CENTER_OFFSET = 0.5f;
+constexpr int FAKE_PLATFORM_INITIAL_FRAME = 1;
+constexpr float CURSOR_CENTER_OFFSET = 0.5f;

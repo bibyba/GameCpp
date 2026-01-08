@@ -26,8 +26,8 @@ Game::Game(sf::RenderWindow &win, GameResources &res)
     bottomHeight = sBottom.getGlobalBounds().height;
 
     cursorSprite.setOrigin(
-        resources.cursor.getSize().x / 2.f,
-        resources.cursor.getSize().y / 2.f);
+        resources.cursor.getSize().x * CURSOR_CENTER_OFFSET,
+        resources.cursor.getSize().y * CURSOR_CENTER_OFFSET);
 
     hero.init(resources, W, bottomBaseY);
 
@@ -43,67 +43,6 @@ Game::Game(sf::RenderWindow &win, GameResources &res)
 
     window.setMouseCursorVisible(false);
 }
-
-/*
-int Game::run()
-{
-    while (window.isOpen())
-    {
-        float dt = clock.restart().asSeconds();
-
-        sf::Event e;
-        while (window.pollEvent(e))
-        {
-            if (e.type == sf::Event::Closed)
-                return -1;
-        }
-
-        switch (currentState)
-        {
-        case GameState::WAITING_SCREEN:
-            showStartScreen();
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::W) ||
-                sf::Keyboard::isKeyPressed(sf::Keyboard::A) ||
-                sf::Keyboard::isKeyPressed(sf::Keyboard::D))
-            {
-                currentState = GameState::PLAYING;
-                resources.gameTrack1.play();
-            }
-            break;
-
-        case GameState::PLAYING:
-        {
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Space))
-            {
-                if (!spacePressed)
-                {
-                    currentState = GameState::WAITING_SCREEN;
-                    spacePressed = true;
-                    resources.gameTrack1.stop();
-                    break;
-                }
-            }
-            else
-            {
-                spacePressed = false;
-            }
-
-            update(dt);
-            render(dt);
-
-            if (!hero.isAlive)
-                currentState = GameState::GAME_OVER;
-            break;
-        }
-
-        case GameState::GAME_OVER:
-            showGameOver();
-            return score.get();
-        }
-    }
-    return 0;
-}
-    */
 
 int Game::run()
 {
@@ -129,12 +68,12 @@ int Game::run()
                 currentState = GameState::PLAYING;
                 if (!musicPaused)
                 {
-                    resources.gameTrack1.play(); // Запуск музыки, если она не была приостановлена
+                    resources.gameTrack1.play();
                 }
                 else
                 {
-                    resources.gameTrack1.play();                            // Продолжение музыки, если она была приостановлена
-                    resources.gameTrack1.setPlayingOffset(musicPausedTime); // Устанавливаем точку возобновления
+                    resources.gameTrack1.play();
+                    resources.gameTrack1.setPlayingOffset(musicPausedTime);
                     musicPaused = false;
                 }
             }
@@ -148,9 +87,9 @@ int Game::run()
                 {
                     currentState = GameState::WAITING_SCREEN;
                     spacePressed = true;
-                    resources.gameTrack1.pause();                              // Приостановка музыки при паузе
-                    musicPaused = true;                                        // Устанавливаем флаг паузы
-                    musicPausedTime = resources.gameTrack1.getPlayingOffset(); // Запоминаем текущее время
+                    resources.gameTrack1.pause();
+                    musicPaused = true;
+                    musicPausedTime = resources.gameTrack1.getPlayingOffset();
                     break;
                 }
             }
@@ -246,7 +185,6 @@ void Game::render(float dt)
     window.display();
 }
 
-/*
 void Game::showStartScreen()
 {
     window.clear();
@@ -270,45 +208,11 @@ void Game::showStartScreen()
 
     hero.draw(window);
 
-    sf::Text t("Press key to play", resources.font, 40);
-    t.setFillColor(sf::Color(255, 165, 0));
+    sf::Text t("Press key to play", resources.font, START_SCREEN_TEXT_SIZE);
+    t.setFillColor(START_SCREEN_TEXT_COLOR);
     t.setPosition(
-        W / 2.f - t.getLocalBounds().width / 2.f,
-        H / 2.f - t.getLocalBounds().height / 2.f);
-    window.draw(t);
-
-    window.display();
-}
-    */
-
-void Game::showStartScreen()
-{
-    window.clear();
-    window.draw(bg);
-
-    sBottom.setTextureRect(sf::IntRect(
-        0, 0,
-        sBottom.getTexture()->getSize().x,
-        sBottom.getTexture()->getSize().y - int(bottomOffset)));
-    sBottom.setPosition(0, bottomBaseY + bottomOffset);
-    window.draw(sBottom);
-
-    for (auto &p : platforms)
-        window.draw(p.sprite);
-
-    for (auto &item : platformSystem.getItems())
-        window.draw(item.sprite);
-
-    for (auto &e : enemies)
-        e->draw(window);
-
-    hero.draw(window);
-
-    sf::Text t("Press key to play", resources.font, 40);
-    t.setFillColor(sf::Color(255, 165, 0));
-    t.setPosition(
-        W / 2.f - t.getLocalBounds().width / 2.f,
-        H / 2.f - t.getLocalBounds().height / 2.f);
+        W / 2.f - t.getLocalBounds().width * TEXT_CENTER_OFFSET,
+        H / 2.f - t.getLocalBounds().height * TEXT_CENTER_OFFSET);
     window.draw(t);
 
     window.display();
@@ -318,7 +222,7 @@ void Game::showGameOver()
 {
     resources.gameTrack1.stop();
     gameOver.show(window);
-    sf::sleep(sf::seconds(2));
+    sf::sleep(sf::seconds(GAME_OVER_SLEEP_SECONDS));
 }
 
 void Game::handlePlatformCollision(float dt)
@@ -332,26 +236,26 @@ void Game::handlePlatformCollision(float dt)
                 if (!p.breaking)
                 {
                     p.breaking = true;
-                    p.fakeFrame = 1;
+                    p.fakeFrame = FAKE_PLATFORM_INITIAL_FRAME;
                     p.breakTimer = 0.f;
                     floatingTextManager.add(
-                        "+100", resources.font, 30,
-                        {p.x + p.w / 2.f, p.y},
-                        1.f, 50.f, sf::Color(255, 165, 0));
-                    score.add(100);
+                        "+100", resources.font, FLOATING_TEXT_SIZE,
+                        {p.x + p.w * PLATFORM_CENTER_OFFSET, p.y},
+                        FLOATING_TEXT_LIFETIME, FLOATING_TEXT_RISE_SPEED, SCORE_TEXT_COLOR);
+                    score.add(FAKE_PLATFORM_SCORE);
                 }
                 continue;
             }
 
             hero.vSpeed = 0.f;
-            hero.y = p.y - hero.h * 0.5f;
+            hero.y = p.y - hero.h * HERO_HEIGHT_MULTIPLIER;
             hero.onPlatform = true;
 
             if (p.moving)
                 hero.platformSpeedX = p.dx * p.directionX;
             else if (p.ice)
                 hero.platformSpeedX =
-                    PLATFORM_MOVE_SPEED * p.directionX * 1.5f;
+                    PLATFORM_MOVE_SPEED * p.directionX * ICE_PLATFORM_SPEED_MULTIPLIER;
             else
                 hero.platformSpeedX = 0.f;
 
@@ -368,7 +272,7 @@ void Game::handleGroundCollision()
         hero.landing(0, bottomY, W, bottomHeight, 0.f))
     {
         hero.vSpeed = 0.f;
-        hero.y = bottomY - hero.h * 0.5f;
+        hero.y = bottomY - hero.h * HERO_HEIGHT_MULTIPLIER;
         hero.onPlatform = true;
         hero.platformSpeedX = 0.f;
         hero.sprite.setPosition(hero.x, hero.y);
@@ -381,7 +285,7 @@ void Game::handleCamera(float dt, float &shift)
     {
         float heroShift = -hero.vSpeed * dt;
         shift = std::max(shift, heroShift);
-        score.add(heroShift * 0.05f);
+        score.add(heroShift * SCORE_SHIFT_MULTIPLIER);
 
         hero.y = cameraFollowY;
         hero.sprite.setPosition(hero.x, hero.y);
@@ -390,7 +294,7 @@ void Game::handleCamera(float dt, float &shift)
     }
     else
     {
-        score.add(shift * 0.05f);
+        score.add(shift * SCORE_SHIFT_MULTIPLIER);
         bottomOffset += shift;
     }
 
@@ -463,11 +367,11 @@ void Game::handleItemCollisions()
                 hero.activateSmall();
                 break;
             case ItemType::Score:
-                score.add(100);
+                score.add(SCORE_ITEM_VALUE);
                 floatingTextManager.add(
-                    "+100", resources.font, 30,
-                    {hero.x, hero.y - 50},
-                    1.f, 50.f, sf::Color::Yellow);
+                    "+100", resources.font, FLOATING_TEXT_SIZE,
+                    {hero.x, hero.y - FLOATING_TEXT_OFFSET_Y},
+                    FLOATING_TEXT_LIFETIME, FLOATING_TEXT_RISE_SPEED, sf::Color::Yellow);
                 break;
             }
             items.erase(items.begin() + i);
@@ -508,12 +412,12 @@ void Game::handleBulletEnemyCollisions()
             {
                 e->die();
                 resources.gameEnemyDieSound.play();
-                score.add(50);
+                score.add(ENEMY_KILL_SCORE);
 
                 floatingTextManager.add(
-                    "+50", resources.font, 30,
+                    "+50", resources.font, FLOATING_TEXT_SIZE,
                     e->getSprite().getPosition(),
-                    1.f, 50.f, sf::Color(255, 165, 0));
+                    FLOATING_TEXT_LIFETIME, FLOATING_TEXT_RISE_SPEED, SCORE_TEXT_COLOR);
 
                 bullets.erase(bullets.begin() + i);
                 erased = true;
@@ -533,8 +437,8 @@ void Game::handleAssistPlatform()
         auto size = platformSystem.getPlatformSize();
 
         platformSystem.createPlatform(
-            hero.x - size.x * 0.5f,
-            hero.y + hero.h * 0.5f + 5.f,
+            hero.x - size.x * PLATFORM_CENTER_OFFSET,
+            hero.y + hero.h * HERO_HEIGHT_MULTIPLIER + ASSIST_PLATFORM_OFFSET_Y,
             PlatformSystem::Assist,
             W);
 
@@ -544,7 +448,7 @@ void Game::handleAssistPlatform()
 
 void Game::checkHeroFall()
 {
-    if (hero.y + hero.h * 0.5f >= H)
+    if (hero.y + hero.h * HERO_HEIGHT_MULTIPLIER >= H)
         hero.die(resources);
 }
 

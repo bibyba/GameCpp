@@ -52,35 +52,35 @@ public:
     bool loadAll();
 
 private:
-    std::string pathMenuBackground = "C:/CppCourse/game/game/assets/images/menubackground.png";
-    std::string pathFont = "C:/CppCourse/game/game/assets/fonts/RobotoMono-VariableFont_wght.ttf";
-    std::string pathBackground = "C:/CppCourse/game/game/assets/images/background.png";
-    std::string pathMountain = "C:/CppCourse/game/game/assets/images/mountain.png";
+    std::string pathMenuBackground = "../../game/assets/images/menubackground.png";
+    std::string pathFont = "../../game/assets/fonts/RobotoMono-VariableFont_wght.ttf";
+    std::string pathBackground = "../../game/assets/images/background.png";
+    std::string pathMountain = "../../game/assets/images/mountain.png";
 
-    std::string pathGround = "C:/CppCourse/game/game/assets/images/ground.png";
-    std::string pathPlatform = "C:/CppCourse/game/game/assets/images/platform.png";
-    std::string pathHero = "C:/CppCourse/game/game/assets/images/h.png";
-    std::string pathMovingPlatform = "C:/CppCourse/game/game/assets/images/moving_platform.png";
-    std::string pathIcePlatform = "C:/CppCourse/game/game/assets/images/ice_platform.png";
-    std::string pathFakePlatform = "C:/CppCourse/game/game/assets/images/fake_platform.png";
-    std::string pathAssistPlatform = "C:/CppCourse/game/game/assets/images/assist_platform.png";
+    std::string pathGround = "../../game/assets/images/ground.png";
+    std::string pathPlatform = "../../game/assets/images/platform.png";
+    std::string pathHero = "../../game/assets/images/h.png";
+    std::string pathMovingPlatform = "../../game/assets/images/moving_platform.png";
+    std::string pathIcePlatform = "../../game/assets/images/ice_platform.png";
+    std::string pathFakePlatform = "../../game/assets/images/fake_platform.png";
+    std::string pathAssistPlatform = "../../game/assets/images/assist_platform.png";
 
-    std::string pathheroDeath = "C:/CppCourse/game/game/assets/images/herodie.png";
-    std::string pathPlatformMonster = "C:/CppCourse/game/game/assets/images/platform_monster.png";
-    std::string pathFlyMonster = "C:/CppCourse/game/game/assets/images/fly_monster.png";
-    std::string pathEnemyDeath = "C:/CppCourse/game/game/assets/images/enemydie.png";
-    std::string pathCursor = "C:/CppCourse/game/game/assets/images/cursor.png";
-    std::string pathsMakeSmall = "C:/CppCourse/game/game/assets/images/makesmall.png";
-    std::string pathMakeFly = "C:/CppCourse/game/game/assets/images/makefly.png";
-    std::string pathCoin = "C:/CppCourse/game/game/assets/images/coin.png";
+    std::string pathheroDeath = "../../game/assets/images/herodie.png";
+    std::string pathPlatformMonster = "../../game/assets/images/platform_monster.png";
+    std::string pathFlyMonster = "../../game/assets/images/fly_monster.png";
+    std::string pathEnemyDeath = "../../game/assets/images/enemydie.png";
+    std::string pathCursor = "../../game/assets/images/cursor.png";
+    std::string pathsMakeSmall = "../../game/assets/images/makesmall.png";
+    std::string pathMakeFly = "../../game/assets/images/makefly.png";
+    std::string pathCoin = "../../game/assets/images/coin.png";
 
-    std::string pathMenuMusic = "C:/CppCourse/game/game/assets/music/menu_track.ogg";
-    std::string pathMenuSelect = "C:/CppCourse/game/game/assets/music/menu_select.wav";
-    std::string pathGameJump = "C:/CppCourse/game/game/assets/music/jump.wav";
-    std::string pathGameShot = "C:/CppCourse/game/game/assets/music/shot.wav";
-    std::string pathEnemyDie = "C:/CppCourse/game/game/assets/music/enemy_die.wav";
-    std::string pathHeroDie = "C:/CppCourse/game/game/assets/music/hero_die.wav";
+    std::string pathMenuMusic = "../../game/assets/music/menu_track.ogg";
+    std::string pathMenuSelect = "../../game/assets/music/menu_select.wav";
+    std::string pathGameJump = "../../game/assets/music/jump.wav";
+    std::string pathGameShot = "../../game/assets/music/shot.wav";
+    std::string pathEnemyDie = "../../game/assets/music/enemy_die.wav";
+    std::string pathHeroDie = "../../game/assets/music/hero_die.wav";
 
-    std::string pathItem = "C:/CppCourse/game/game/assets/music/item.wav";
-    std::string pathTrack1 = "C:/CppCourse/game/game/assets/music/track1.ogg";
+    std::string pathItem = "../../game/assets/music/item.wav";
+    std::string pathTrack1 = "../../game/assets/music/track1.ogg";
 };
