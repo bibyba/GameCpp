@@ -72,82 +72,95 @@ build rebuild_cache: phony CMakeFiles/rebuild_cache.util
 
 build cmake_object_order_depends_target_game: phony || .
 
-build game/CMakeFiles/game.dir/Menu.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Menu.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\Menu.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/Main/Menu.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/Main/Menu.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\Main\Menu.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\Main
 
-build game/CMakeFiles/game.dir/Game.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Game.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\Game.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/Game/Game.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/Game/Game.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\Game\Game.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\Game
 
-build game/CMakeFiles/game.dir/GameResources.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/GameResources.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\GameResources.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/GameResources/GameResources.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/GameResources/GameResources.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\GameResources\GameResources.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\GameResources
 
-build game/CMakeFiles/game.dir/Hero.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Hero.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\Hero.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/Hero/Hero.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/Hero/Hero.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\Hero\Hero.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\Hero
 
-build game/CMakeFiles/game.dir/Platform.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Platform.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\Platform.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/Platform/Platform.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/Platform/Platform.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\Platform\Platform.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\Platform
 
-build game/CMakeFiles/game.dir/PlatformSystem.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/PlatformSystem.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\PlatformSystem.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/PlatformSystem/PlatformSystem.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/PlatformSystem/PlatformSystem.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\PlatformSystem\PlatformSystem.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\PlatformSystem
 
-build game/CMakeFiles/game.dir/Score.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/Score.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\Score.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/Score/Score.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/Score/Score.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\Score\Score.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\Score
 
-build game/CMakeFiles/game.dir/BulletSystem.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/BulletSystem.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\BulletSystem.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/BulletSystem/BulletSystem.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/BulletSystem/BulletSystem.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\BulletSystem\BulletSystem.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\BulletSystem
 
-build game/CMakeFiles/game.dir/UIHelpers.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/UIHelpers.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\UIHelpers.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/UIHelpers/UIHelpers.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/UIHelpers/UIHelpers.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\UIHelpers\UIHelpers.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\UIHelpers
 
-build game/CMakeFiles/game.dir/FloatingTextManager.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/FloatingTextManager.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\FloatingTextManager.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/FloatingTextManager/FloatingTextManager.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/FloatingTextManager/FloatingTextManager.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\FloatingTextManager\FloatingTextManager.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\FloatingTextManager
 
-build game/CMakeFiles/game.dir/StartScreen.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/StartScreen.cpp || cmake_object_order_depends_target_game
-  DEFINES = -DSFML_STATIC
-  DEP_FILE = game\CMakeFiles\game.dir\StartScreen.cpp.obj.d
-  INCLUDES = -IC:/CppCourse/game/game/include
+build game/CMakeFiles/game.dir/src/Enemy/Enemy.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/Enemy/Enemy.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\Enemy\Enemy.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
   OBJECT_DIR = game\CMakeFiles\game.dir
-  OBJECT_FILE_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\Enemy
+
+build game/CMakeFiles/game.dir/src/Item/Item.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/Item/Item.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\Item\Item.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
+  OBJECT_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\Item
+
+build game/CMakeFiles/game.dir/src/GameOver/GameOver.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/GameOver/GameOver.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\GameOver\GameOver.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
+  OBJECT_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\GameOver
+
+build game/CMakeFiles/game.dir/src/Rate/Rate.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/Rate/Rate.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\Rate\Rate.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
+  OBJECT_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\Rate
+
+build game/CMakeFiles/game.dir/src/UI/UI.cpp.obj: CXX_COMPILER__game_unscanned_ C$:/CppCourse/game/game/src/UI/UI.cpp || cmake_object_order_depends_target_game
+  DEP_FILE = game\CMakeFiles\game.dir\src\UI\UI.cpp.obj.d
+  INCLUDES = -IC:/CppCourse/game/game/src/BulletSystem -IC:/CppCourse/game/game/src/Enemy -IC:/CppCourse/game/game/src/FloatingTextManager -IC:/CppCourse/game/game/src/Game -IC:/CppCourse/game/game/src/GameOver -IC:/CppCourse/game/game/src/GameResources -IC:/CppCourse/game/game/src/Hero -IC:/CppCourse/game/game/src/Item -IC:/CppCourse/game/game/src/Platform -IC:/CppCourse/game/game/src/PlatformSystem -IC:/CppCourse/game/game/src/Rate -IC:/CppCourse/game/game/src/Score -IC:/CppCourse/game/game/src/UI -IC:/CppCourse/game/game/src/UIHelpers -IC:/CppCourse/game/game/src/Main -IC:/CppCourse/game/game/src/StartScreen -IC:/CppCourse/game/game/src/Constants
+  OBJECT_DIR = game\CMakeFiles\game.dir
+  OBJECT_FILE_DIR = game\CMakeFiles\game.dir\src\UI
 
 
 # =============================================================================
@@ -157,8 +170,8 @@ build game/CMakeFiles/game.dir/StartScreen.cpp.obj: CXX_COMPILER__game_unscanned
 #############################################
 # Link the executable game\game.exe
 
-build game/game.exe: CXX_EXECUTABLE_LINKER__game_ game/CMakeFiles/game.dir/Menu.cpp.obj game/CMakeFiles/game.dir/Game.cpp.obj game/CMakeFiles/game.dir/GameResources.cpp.obj game/CMakeFiles/game.dir/Hero.cpp.obj game/CMakeFiles/game.dir/Platform.cpp.obj game/CMakeFiles/game.dir/PlatformSystem.cpp.obj game/CMakeFiles/game.dir/Score.cpp.obj game/CMakeFiles/game.dir/BulletSystem.cpp.obj game/CMakeFiles/game.dir/UIHelpers.cpp.obj game/CMakeFiles/game.dir/FloatingTextManager.cpp.obj game/CMakeFiles/game.dir/StartScreen.cpp.obj
-  LINK_LIBRARIES = -lsfml-graphics-s  -lsfml-window-s  -lsfml-system-s  -lfreetype  -ljpeg  -lopengl32  -lgdi32  -lwinmm  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
+build game/game.exe: CXX_EXECUTABLE_LINKER__game_ game/CMakeFiles/game.dir/src/Main/Menu.cpp.obj game/CMakeFiles/game.dir/src/Game/Game.cpp.obj game/CMakeFiles/game.dir/src/GameResources/GameResources.cpp.obj game/CMakeFiles/game.dir/src/Hero/Hero.cpp.obj game/CMakeFiles/game.dir/src/Platform/Platform.cpp.obj game/CMakeFiles/game.dir/src/PlatformSystem/PlatformSystem.cpp.obj game/CMakeFiles/game.dir/src/Score/Score.cpp.obj game/CMakeFiles/game.dir/src/BulletSystem/BulletSystem.cpp.obj game/CMakeFiles/game.dir/src/UIHelpers/UIHelpers.cpp.obj game/CMakeFiles/game.dir/src/FloatingTextManager/FloatingTextManager.cpp.obj game/CMakeFiles/game.dir/src/Enemy/Enemy.cpp.obj game/CMakeFiles/game.dir/src/Item/Item.cpp.obj game/CMakeFiles/game.dir/src/GameOver/GameOver.cpp.obj game/CMakeFiles/game.dir/src/Rate/Rate.cpp.obj game/CMakeFiles/game.dir/src/UI/UI.cpp.obj | C$:/msys64/ucrt64/lib/libsfml-graphics.dll.a C$:/msys64/ucrt64/lib/libsfml-window.dll.a C$:/msys64/ucrt64/lib/libsfml-audio.dll.a C$:/msys64/ucrt64/lib/libsfml-system.dll.a
+  LINK_LIBRARIES = C:/msys64/ucrt64/lib/libsfml-graphics.dll.a  C:/msys64/ucrt64/lib/libsfml-window.dll.a  C:/msys64/ucrt64/lib/libsfml-audio.dll.a  C:/msys64/ucrt64/lib/libsfml-system.dll.a  -lfreetype  -ljpeg  -lopengl32  -lgdi32  -lwinmm  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
   OBJECT_DIR = game\CMakeFiles\game.dir
   POST_BUILD = cd .
   PRE_LINK = cd .
@@ -220,14 +233,14 @@ build game/all: phony game/game.exe
 #############################################
 # Re-run CMake if any of its inputs changed.
 
-build build.ninja C$:/CppCourse/game/build/cmake_install.cmake C$:/CppCourse/game/build/game/cmake_install.cmake: RERUN_CMAKE | C$:/CppCourse/game/CMakeLists.txt C$:/CppCourse/game/game/CMakeLists.txt C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfig.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfigDependencies.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfigVersion.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLStaticTargets-release.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLStaticTargets.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCXXInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCommonLanguageInclude.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeGenericSystem.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeInitializeConfigs.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeLanguageInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeRCInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeSystemSpecificInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeSystemSpecificInitialize.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindFreetype.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindJPEG.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindPackageHandleStandardArgs.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindPackageMessage.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCXXLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCommonLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-C-ABI.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-CXX-ABI.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-Initialize.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-windres.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/WindowsPaths.cmake C$:/msys64/ucrt64/share/cmake/Modules/SelectLibraryConfigurations.cmake CMakeCache.txt CMakeFiles/4.1.1/CMakeCCompiler.cmake CMakeFiles/4.1.1/CMakeCXXCompiler.cmake CMakeFiles/4.1.1/CMakeRCCompiler.cmake CMakeFiles/4.1.1/CMakeSystem.cmake
+build build.ninja C$:/CppCourse/game/build/cmake_install.cmake C$:/CppCourse/game/build/game/cmake_install.cmake: RERUN_CMAKE | C$:/CppCourse/game/CMakeLists.txt C$:/CppCourse/game/game/CMakeLists.txt C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfig.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfigDependencies.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfigVersion.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLSharedTargets-release.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLSharedTargets.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCXXInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCommonLanguageInclude.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeGenericSystem.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeInitializeConfigs.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeLanguageInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeRCInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeSystemSpecificInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeSystemSpecificInitialize.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindFreetype.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindJPEG.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindPackageHandleStandardArgs.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindPackageMessage.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCXXLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCommonLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-C-ABI.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-CXX-ABI.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-Initialize.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-windres.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/WindowsPaths.cmake C$:/msys64/ucrt64/share/cmake/Modules/SelectLibraryConfigurations.cmake CMakeCache.txt CMakeFiles/4.1.1/CMakeCCompiler.cmake CMakeFiles/4.1.1/CMakeCXXCompiler.cmake CMakeFiles/4.1.1/CMakeRCCompiler.cmake CMakeFiles/4.1.1/CMakeSystem.cmake
   pool = console
 
 
 #############################################
 # A missing CMake input file is not an error.
 
-build C$:/CppCourse/game/CMakeLists.txt C$:/CppCourse/game/game/CMakeLists.txt C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfig.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfigDependencies.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfigVersion.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLStaticTargets-release.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLStaticTargets.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCXXInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCommonLanguageInclude.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeGenericSystem.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeInitializeConfigs.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeLanguageInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeRCInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeSystemSpecificInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeSystemSpecificInitialize.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindFreetype.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindJPEG.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindPackageHandleStandardArgs.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindPackageMessage.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCXXLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCommonLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-C-ABI.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-CXX-ABI.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-Initialize.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-windres.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/WindowsPaths.cmake C$:/msys64/ucrt64/share/cmake/Modules/SelectLibraryConfigurations.cmake CMakeCache.txt CMakeFiles/4.1.1/CMakeCCompiler.cmake CMakeFiles/4.1.1/CMakeCXXCompiler.cmake CMakeFiles/4.1.1/CMakeRCCompiler.cmake CMakeFiles/4.1.1/CMakeSystem.cmake: phony
+build C$:/CppCourse/game/CMakeLists.txt C$:/CppCourse/game/game/CMakeLists.txt C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfig.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfigDependencies.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLConfigVersion.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLSharedTargets-release.cmake C$:/msys64/ucrt64/lib/cmake/SFML/SFMLSharedTargets.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCXXInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeCommonLanguageInclude.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeGenericSystem.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeInitializeConfigs.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeLanguageInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeRCInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeSystemSpecificInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/CMakeSystemSpecificInitialize.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/CMakeCommonCompilerMacros.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Compiler/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindFreetype.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindJPEG.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindPackageHandleStandardArgs.cmake C$:/msys64/ucrt64/share/cmake/Modules/FindPackageMessage.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCXXLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Internal/CMakeCommonLinkerInformation.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Linker/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Linker/Windows-GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-C-ABI.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-C.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-CXX-ABI.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU-CXX.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-GNU.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-Initialize.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows-windres.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/Windows.cmake C$:/msys64/ucrt64/share/cmake/Modules/Platform/WindowsPaths.cmake C$:/msys64/ucrt64/share/cmake/Modules/SelectLibraryConfigurations.cmake CMakeCache.txt CMakeFiles/4.1.1/CMakeCCompiler.cmake CMakeFiles/4.1.1/CMakeCXXCompiler.cmake CMakeFiles/4.1.1/CMakeRCCompiler.cmake CMakeFiles/4.1.1/CMakeSystem.cmake: phony
 
 
 #############################################
